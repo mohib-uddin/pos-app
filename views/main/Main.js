@@ -45,10 +45,6 @@ const Main = ({navigation}) => {
           <Icon name="person-sharp" size={20} color="rgba(162, 28, 175,1)" />
           <Text style={tailwind("text-fuchsia-700 text-sm font-bold ml-3")}>{global.activeUser.name}</Text>
         </Pressable>
-        <Pressable onPress={searchItems}
-          style={styles.searchBtn}>
-          <Icon name="search-sharp" size={20} color="rgba(162, 28, 175,1)" />
-        </Pressable>
       </View>
       <View style={tailwind("flex-auto justify-center items-center h-full border-t border-gray-100")}>
         <View style={{width: 700, flex: 1, flexDirection: "column", justifyContent: "center", alignItems: "center"}}>

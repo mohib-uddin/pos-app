@@ -1,6 +1,7 @@
 import React,{useState, Component, useEffect} from 'react';
 import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform} from 'react-native';
 import moment from 'moment';
+import { Searchbar } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {openTablesData} from '../../datasets/datas';
@@ -8,8 +9,7 @@ import SidebarLeftTables from './SidebarTables';
 import SidebarLeftActiveTable from './ActiveTable';
 import ScreenCategoriesItems from './ScreenCatItems';
 import ScreenTables from './ScreenTables';
-
-
+import {products} from '../../datasets/datas';
 
 export class Register extends Component {
     constructor(props) {
@@ -17,10 +17,13 @@ export class Register extends Component {
         this.state = {
             view: null,
             openTables: openTablesData,
-            activeTable: null
+            activeTable: null,
+            searchActive: false,
+            searchQuery: "",
         };
         this.navigation = props.navigation;
     }
+
     render() {
         let styleActiveTopTabText = {};
         let styleActiveTopTab = {};
@@ -61,7 +64,44 @@ export class Register extends Component {
                             </Pressable>
 
                         </View>
-                        
+                        {this.state.searchActive &&
+                                <View 
+                                    style={{
+                                        flex:1, 
+                                        width: 250, 
+                                        minWidth: 250, 
+                                        maxWidth:250, 
+                                        height: "100%", 
+                                        minHeight: 500, 
+                                        backgroundColor:"#ffffff", 
+                                        position: "absolute", 
+                                        right:0, 
+                                        top: 50, 
+                                        zIndex: 10,
+                                        padding: 10,
+                                        shadowColor: "#000000", 
+                                        shadowOpacity: 0.2, 
+                                        shadowRadius: 4, 
+                                        shadowOffset:{width:-3, height:3},
+                                        }}>
+
+                                    <View>
+                                        <Searchbar
+                                        placeholder="Suchen..."
+                                        onChangeText={(query) => this.setState({searchQuery:query})}
+                                        value={this.state.searchQuery}
+                                        autoFocus={true}
+                                        style={{backgroundColor: "#ffffff", borderWidth: 0.6, borderRadius: 4, borderColor: "#9C28B1"}}
+                                        elevation={0}
+                                        inputStyle={{fontSize: 13}}
+                                        />
+                                    </View>
+                                    <View style={{marginTop:10}}>
+                                        <SearchResults query={this.state.searchQuery} table={this.state.activeTable} setNewItem={this.setNewItem} addToTable={this.addToTable}/>
+                                    </View>
+                                </View>
+
+                        }
                         {  (this.state.view == "tables" || this.state.view == null) &&
                             <ScreenTables view={this.state.view} openTables={this.state.openTables} setActiveTable={this.setActiveTable} type={"view"} />
                         }
@@ -101,12 +141,7 @@ export class Register extends Component {
         ]);
     }
     searchItems = () => {
-        Alert.alert(
-            "Suchen",
-            "Deine Suche nach XYZ",
-            [
-            { text: "Ja"}
-        ]);
+        this.setState({searchActive: !this.state.searchActive});
     }
     setActiveTable = (id) =>{
         this.setState({activeTable: id});
@@ -165,6 +200,7 @@ export class Register extends Component {
             global.TableSwitcher_Register(false);
         }
         this.setState({view: view});
+        this.setState({searchActive: false});
     }
     SetGuests = (guests,id) =>{
         if(parseInt(guests)<1){
@@ -198,7 +234,69 @@ export class Register extends Component {
         this.changeView("items");
         global.TableSwitcher_Register(false);
     }
+    addToTable=(item,table) =>{
+        if(!table){
+          Alert.alert(
+            "Kein Tisch gewählt",
+            "Wähle erst einen Tisch, um ein Produkt hizuzufügen.",
+            [
+            {
+                text: "OK"
+            }
+        ]);
+        }else{
+          // send to table...
+          global.setNewItem_Register(item,table);
+          this.setState({searchActive: false});
+          this.setState({searchQuery: ""});
+        }
+    };
 }
+
+const SearchResults = (props) => {
+    const query = props.query;
+    const table = props.table;
+    const addToTable = props.addToTable;
+    if(query.length < 3){
+        return false;
+    }
+    const items = products.filter(item => item.name.toLowerCase().includes(query.toLowerCase()) || item.description.toLowerCase().includes(query.toLowerCase())).sort((a, b) => a.name > b.name ? 1 : -1);
+    return (
+    <>
+    <FlatList
+        data={items}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={(item,index) => {
+            let thisItem = item.item;
+            return (
+                <>
+                <Pressable style={{flex:1, width:"100%", flexDirection: "row", justifyContent: "flex-start", alignItems: "center", paddingTop:8, paddingBottom:8, borderBottomWidth:1, borderBottomColor: "#cccccc",}} onPress={()=>addToTable(thisItem,table)}>
+                    <View style={{width:170,paddingRight:10}}>
+                       <Text style={{fontSize: 13, fontWeight: "600", color: "#9C28B1"}}>{thisItem.name}</Text>
+                    </View>
+                    <View style={{}}>
+                       <Text style={{fontWeight: "500"}}>{parseFloat(thisItem.price).toFixed(2).replace(".",",")} €</Text>
+                    </View>
+                </Pressable>
+                </>
+            );
+        }}
+        style={{marginBottom: 120}}
+        ListEmptyComponent={<EmptyTable />}
+    />
+    </>    
+    )
+}
+
+const EmptyTable = () =>{
+    return(
+        <>
+        <View style={[{flex:1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomColor: '#E3E3E3', borderBottomWidth: 0, marginBottom:3, paddingHorizontal: 20, height:70, minHeight: 70, maxHeight:70, backgroundColor: "#ffffff"},]} >
+            <Text style={{fontSize: 14, color: "#999999"}}>Keine Artikel gefunden</Text>
+        </View>    
+        </>    
+    );
+  }
 
 const styles = EStyleSheet.create({
     containerTopNav: {
