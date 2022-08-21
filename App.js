@@ -5,6 +5,9 @@ import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
 import {useNetInfo} from "@react-native-community/netinfo";
 import { Provider as PaperProvider, Snackbar, Badge} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
+import MI from 'react-native-vector-icons/MaterialCommunityIcons';
+import FA from 'react-native-vector-icons/FontAwesome5';
+import FI from 'react-native-vector-icons/Foundation';
 import {useFonts} from 'expo-font';
 import SplashScreen from './views/splash-screen/splashScreen';
 import Main from './views/main/Main';
@@ -20,6 +23,9 @@ const theme = {
 }
 
 global.NumberKeyboard = (num) => {
+    if(num == "" || num=="NaN"){
+        num = "0,00";
+    }
     if(num.toString().length < 1 && parseInt(num) < 1){
         num = "0,00";
     }else{
@@ -42,7 +48,7 @@ const App = () => {
     
     return (
         <>
-        <PaperProvider style={{flex: 1, width: "100%", height: "100%"}}>
+        <PaperProvider style={{flex: 1, width: "100%", height: "100%"}} >
                 <Badge 
                     visible={!(netInfo.isConnected && netInfo.isInternetReachable)} 
                     size={35}

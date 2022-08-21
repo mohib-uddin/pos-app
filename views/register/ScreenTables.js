@@ -37,11 +37,12 @@ const ScreenTables = (props) => {
         {
         tables.map((table,index) => {
           let classActive = {};
-          let disabled = (activeTables.includes(table.name));
+          let disabled = false;
           if(props.type == "view"){
             classActive = (activeTables.includes(table.name))? {backgroundColor: "#9C28B1", color:"#ffffff", fontWeight:"600", borderColor: "#78088D"}:{};
           }else{
-             classActive = (activeTables.includes(table.name))? {opacity:0.3}:{};
+              disabled = (activeTables.includes(table.name));
+              classActive = (activeTables.includes(table.name))? {opacity:0.3}:{};
           }
           
           return (

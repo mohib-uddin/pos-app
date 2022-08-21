@@ -399,7 +399,7 @@ const SidebarLeftActiveTable = (props) => {
             />
         </View>
         <View style={[{flex:1, minHeight: 60, height: 60, maxHeight:60, width: 220, minWidth:220, backgroundColor: "#6BCA23", padding: 0, marginBottom:20, flexDirection: "row", overflow: "hidden",marginTop:5},]}>
-            <Pressable onPress={()=>props.view("checkout")} style={{borderRightWidth:1, borderRightColor: "#378F0060", flex:1, height: "100%, minHeight: 100%", width:130, minWidth:130,maxWidth:130, alignItems: "center", justifyContent: "center",}}>
+            <Pressable onPress={()=>{props.updateDatabase(table,items,guests);props.view("checkout")}} style={{borderRightWidth:1, borderRightColor: "#378F0060", flex:1, height: "100%, minHeight: 100%", width:130, minWidth:130,maxWidth:130, alignItems: "center", justifyContent: "center",}}>
                 <Text style={{fontSize: 16, color: "#ffffff", fontWeight: "600"}}>Bezahlen</Text> 
             </Pressable>
             <View style={{flex: 1, alignItems: "flex-end", justifyContent: "center", width:90, minWidth:90, maxWidth:90, paddingRight: 10}}>

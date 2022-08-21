@@ -1,14 +1,17 @@
-import React,{useState, Component, useEffect} from 'react';
+import React,{useState, Component, useEffect, Fragment} from 'react';
 import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform} from 'react-native';
 import moment from 'moment';
 import { Searchbar } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
+
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {openTablesData} from '../../datasets/datas';
 import SidebarLeftTables from './SidebarTables';
+import SidebarLeftCheckout from './SidebarLeftCheckout';
 import SidebarLeftActiveTable from './ActiveTable';
 import ScreenCategoriesItems from './ScreenCatItems';
 import ScreenTables from './ScreenTables';
+import Checkout from './Checkout';
 import {products} from '../../datasets/datas';
 
 export class Register extends Component {
@@ -20,6 +23,12 @@ export class Register extends Component {
             activeTable: null,
             searchActive: false,
             searchQuery: "",
+            checkoutPrice: 0,
+            checkoutItems: null,
+            checkoutTotalItems: null,
+            disableCheckoutItems: true,
+            checkoutView: null,
+            activeInvoice: null,
         };
         this.navigation = props.navigation;
     }
@@ -34,10 +43,15 @@ export class Register extends Component {
             <SafeAreaView>
                 <View style={{flex:1, width: "100%", height:"100%", minHeight:"100%", margin: 0, padding: 0, flexDirection: "row", borderWidth: 0}}>
                     <View name="sidebar" style={{flex:0, flexDirection: "column", width: 220, maxWidth:220, height: "100%", minHeight: "100%", borderRightWidth:1, borderColor:   "#cccccc"}}>
-                        {this.state.activeTable === null ?
+                        { (this.state.activeTable === null) &&
                             <SidebarLeftTables view={this.changeView} type={this.state.view} navigation={this.props.navigation} openTables={this.state.openTables} handleActivate={this.setActiveTable} />
-                            :
+                        }
+                        {  (this.state.activeTable != null && this.state.view != "checkout")&&
                             <SidebarLeftActiveTable view={this.changeView} type={this.state.view} navigation={this.props.navigation} table={this.state.activeTable} openTables={this.state.openTables} handleActivate={this.setActiveTable} updateDatabase={this.updateActiveTableDatabase} setGuests={this.SetGuests} />
+                        }
+                        {
+                            (this.state.view == "checkout")&&
+                            <SidebarLeftCheckout view={this.changeView} type={this.state.view} navigation={this.props.navigation} openTables={this.state.openTables} handleActivate={this.setActiveTable} table={this.state.activeTable} updateDatabase={this.updateActiveTableDatabase} parent={this}/>
                         }
                     </View>
                     <View name="content" style={{flex:1, flexDirection: "column", justifyContent: "start", alignItems: "start", paddingBottom:0, marginBottom: 0}}>
@@ -48,21 +62,23 @@ export class Register extends Component {
                                 <Icon name="person-sharp" size={16} color="rgba(162, 28, 175,1)" />
                                 <Text style={{fontWeight: "400", fontSize: 14, color: "rgba(162, 28, 175,1)", marginLeft:4}}>{global.activeUser.name}</Text>
                             </Pressable>
+                            {(this.state.view != "checkout") &&
+                            <Fragment>
+                                <View style={{flex:1, flexDirection: "row", width:300, minWidth:300, maxWidth:300, borderWidth:1, borderColor: "#cccccc", height: 25, minHeight: 25, maxHeight:25, justifyContent: "center", alignItems: "center", alignSelf: "flex-end", margin:0, borderBottomWidth:0, borderTopStartRadius:6, borderTopEndRadius:6}}>
+                                    <Pressable style={[{flex:1, width: "100%", minWidth:100, maxWidth:"100%", backgroundColor: "#efefef", height: "100%", minHeight:24, maxHeight:24, alignItems: "center", justifyContent: "center",borderTopStartRadius:5},(this.state.view=="tables" || this.state.view== null)?styleActiveTopTab:{}]} onPress={() => this.changeView("tables")}>
+                                        <Text style={[{fontWeight: "300", fontSize: 16, color: "#666666"}, (this.state.view=="tables" || this.state.view== null)?styleActiveTopTabText:{}]}>Tischplan</Text>
+                                    </Pressable>
+                                    <Pressable  style={[{flex:1, width: "100%", minWidth:100, maxWidth:"100%", backgroundColor: "#efefef", height: "100%", minHeight:24, maxHeight:24, alignItems: "center", justifyContent: "center",borderTopEndRadius:5},(this.state.view=="items")?styleActiveTopTab:{}]}  onPress={() => this.changeView("items")}>
+                                        <Text style={[{fontWeight: "300", fontSize: 16, color: "#666666"}, (this.state.view=="items")?styleActiveTopTabText:{}]}>Speisekarte</Text>
+                                    </Pressable>
+                                </View>
 
-                            <View style={{flex:1, flexDirection: "row", width:300, minWidth:300, maxWidth:300, borderWidth:1, borderColor: "#cccccc", height: 25, minHeight: 25, maxHeight:25, justifyContent: "center", alignItems: "center", alignSelf: "flex-end", margin:0, borderBottomWidth:0, borderTopStartRadius:6, borderTopEndRadius:6}}>
-                                <Pressable style={[{flex:1, width: "100%", minWidth:100, maxWidth:"100%", backgroundColor: "#efefef", height: "100%", minHeight:24, maxHeight:24, alignItems: "center", justifyContent: "center",borderTopStartRadius:5},(this.state.view=="tables" || this.state.view== null)?styleActiveTopTab:{}]} onPress={() => this.changeView("tables")}>
-                                    <Text style={[{fontWeight: "300", fontSize: 16, color: "#666666"}, (this.state.view=="tables" || this.state.view== null)?styleActiveTopTabText:{}]}>Tischplan</Text>
+                                <Pressable onPress={this.searchItems}
+                                    style={[{borderWidth:0},styles.searchBtn]}>
+                                    <Icon name="search-sharp" size={20} color="rgba(162, 28, 175,1)" />
                                 </Pressable>
-                                <Pressable  style={[{flex:1, width: "100%", minWidth:100, maxWidth:"100%", backgroundColor: "#efefef", height: "100%", minHeight:24, maxHeight:24, alignItems: "center", justifyContent: "center",borderTopEndRadius:5},(this.state.view=="items")?styleActiveTopTab:{}]}  onPress={() => this.changeView("items")}>
-                                    <Text style={[{fontWeight: "300", fontSize: 16, color: "#666666"}, (this.state.view=="items")?styleActiveTopTabText:{}]}>Speisekarte</Text>
-                                </Pressable>
-                            </View>
-
-                            <Pressable onPress={this.searchItems}
-                                style={[{borderWidth:0},styles.searchBtn]}>
-                                <Icon name="search-sharp" size={20} color="rgba(162, 28, 175,1)" />
-                            </Pressable>
-
+                            </Fragment>
+                            }
                         </View>
                         {this.state.searchActive &&
                                 <View 
@@ -109,9 +125,7 @@ export class Register extends Component {
                             <ScreenCategoriesItems table={this.state.activeTable} setNewItem={this.setNewItem}/>
                         }
                         {  this.state.view == "checkout" &&
-                            <View style={{margin:30,}}>
-                                <Text>Kasse & Bezahlen</Text>
-                            </View>
+                            <Checkout parent={this} />
                         }
                         {  this.state.view == "switchTable" &&
                              <ScreenTables openTables={this.state.openTables} setActiveTable={this.setActiveTable} type={"changeTable"}  changeTable={this.changeTable} view={this.state.view} />
@@ -123,7 +137,12 @@ export class Register extends Component {
         </>
         )
     }
-
+    engPrice = (price) =>{
+        return price = parseFloat(price.replace(",",".")).toFixed(2);
+    }
+    gerPrice = (price) =>{
+        return price = parseFloat(price).toFixed(2).replace(".",",");
+    }
     handleLogout = () => {
         Alert.alert(
             "Abmelden",
@@ -251,6 +270,76 @@ export class Register extends Component {
           this.setState({searchQuery: ""});
         }
     };
+    prepareCheckoutItems = (items)=>{
+        let total = 0;
+        let payForItems = items.filter(item => item.checked==true);
+        payForItems.map(item => {
+            total += item.price;
+        });
+        this.setState({checkoutPrice: total, checkoutItems: payForItems, checkoutTotalItems: items});
+    }
+    getPayment = () => {
+        const index = this.state.openTables.findIndex(table => table.id === this.state.activeTable);
+        const paymentItems = this.state.checkoutTotalItems.filter(item => item.checked==false);
+        const payedItems = this.state.checkoutItems;
+        // create INVOICE before setting items
+        payedItems = [...payedItems.reduce((r, o) => {
+            const key = o.name;
+            const item = r.get(key) || Object.assign({}, o, {
+                qty: 0,
+            });
+            item.qty += o.qty;
+            return r.set(key, item);
+        }, new Map).values()];
+
+        let invoice = {
+            table: this.state.openTables[index].name,
+            value: this.state.checkoutPrice,
+            items: payedItems,
+            payment: this.state.checkoutView,
+            served: global.activeUser.name.split(" ")[0],
+            date: moment().format("DD.MM.YYYY HH:mm"),
+            month: moment().format("MM"),  
+            year: moment().format("YYYY"),  
+            name: null,
+            email:null,
+        };
+        this.setState({activeInvoice: invoice});
+
+        // confirm print Invoice??
+
+
+
+        //
+
+        let deletedItems = this.state.openTables[index].items.filter(item => item.deleted);
+        deletedItems = [...deletedItems.reduce((r, o) => {
+            const key = o.name;
+            const item = r.get(key) || Object.assign({}, o, {
+                qty: 0,
+            });
+            item.qty += o.qty;
+            return r.set(key, item);
+        }, new Map).values()];
+        let items = [...paymentItems.reduce((r, o) => {
+            const key = o.name;
+            const item = r.get(key) || Object.assign({}, o, {
+                qty: 0,
+            });
+            item.qty += o.qty;
+            return r.set(key, item);
+        }, new Map).values()];
+        this.state.openTables[index].items = [...items,...deletedItems]; 
+        this.setState({checkoutPrice: 0, checkoutItems: [], checkoutTotalItems: [], checkoutView:"main",disableCheckoutItems:false});
+        if(items.length == 0){
+            this.state.openTables.splice(index,1);
+            this.setState({activeTable: null});
+            this.changeView("tables");
+        }
+        else{
+            this.changeView("items");
+        }
+    }
 }
 
 const SearchResults = (props) => {
