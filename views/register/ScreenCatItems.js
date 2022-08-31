@@ -4,11 +4,10 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import MI from 'react-native-vector-icons/MaterialCommunityIcons';
 import FA from 'react-native-vector-icons/FontAwesome5';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {categories, products} from '../../datasets/datas';
+//import {categories, products} from '../../datasets/datas';
 
 const Folder = (props) => {
   const name = props.name;
-  const color = props.color;
   const Class = props.openClass;
   const active = props.openFolder;
   const table = props.table;
@@ -19,6 +18,8 @@ const Folder = (props) => {
     af = "-open";
     openFolderStyle = styles.openFolder;
   }
+  let color = props.color || "#90cdf4";
+  let textColor = global.BaseColors.filter(c => c.value==color).map(data => data.color)[0] || "#333333";
   if(props.name=="Favorite-"+Class){
     return (
       <>
@@ -33,7 +34,7 @@ const Folder = (props) => {
       <>
         <MI name={"folder"+af} size={140} color={color} />
         <View style={openFolderStyle} >
-          <Text style={styles.catIconsFont}>{name}</Text>    
+          <Text style={[styles.catIconsFont,{color: textColor}]}>{name}</Text>    
         </View>
       </>
       );
@@ -41,14 +42,15 @@ const Folder = (props) => {
 
 }
 let CollapsableList = [];
-const Collapsable = (e,cat,table) => {
+
+const Collapsable = (e,cat,table,parent) => {
   const listOfCats = Object.values(e.leadingItem).map(cat => cat.name);
   CollapsableList.push(listOfCats);
   if(listOfCats.includes(cat)){
     return (
       <>
       <View style={{flex:1, margin: 10, minHeight: 100, minWidth:"100%"}}>
-        <ItemsList cat={cat} table={table} />
+        <ItemsList cat={cat} table={table} parent={parent}/>
       </View>
       </>
       );
@@ -59,7 +61,7 @@ const Collapsable = (e,cat,table) => {
 const getDifference = (array1, array2) => {
   return array1.filter(x => !array2.includes(x));
 }
-const FooterCollapsable = (DataList,cat,table) => {
+const FooterCollapsable = (DataList,cat,table,parent) => {
   let passed = CollapsableList.flat(1);
   let all = Object.values(DataList).map(cat => cat.name)
   let diff = getDifference(all,passed);
@@ -67,7 +69,7 @@ const FooterCollapsable = (DataList,cat,table) => {
     return (
       <>
       <View style={{flex:1, margin: 10, minHeight: "auto", minWidth:"100%", paddingVertical: 20}}>
-        <ItemsList cat={cat} table={table} />
+        <ItemsList cat={cat} table={table} parent={parent} />
       </View>
       </>
       );
@@ -93,9 +95,10 @@ const ItemsList = (props) =>{
       global.setNewItem_Register(item,table);
     }
   };
+  const products = props.parent.state.products;
 
   // filter 
-  const items = (cat.includes("Favorite-"))? products.filter(item => item.prefered=="True" && item.visible=="True"): products.filter(item => item.cat==cat && item.visible== "True").sort((a, b) => a.name > b.name ? 1 : -1);
+  const items = (cat.includes("Favorite-"))? products.filter(item => item.prefered==true && item.visible==true): products.filter(item => item.cat==cat && item.visible== true).sort((a, b) => a.name > b.name ? 1 : -1);
   return(
     <>
     <FlatList
@@ -104,16 +107,17 @@ const ItemsList = (props) =>{
         keyExtractor={(item, index) => index.toString()}
         numColumns={5}
         renderItem={(item,index) => {
-            let color = item.item.color || "#BDE1FA";
+            let color = (item.item.color == null || item.item.color == "null" || !item.item.color || item.item.color == "undefined")?"#90cdf4": item.item.color;
+            let textColor = global.BaseColors.filter(c => c.value==color).map(data => data.color)[0] || "#333333";
             let thisItem = item.item;
             return (
                 <>
                 <Pressable style={[styles.productBox,{backgroundColor:color, marginRight: 15, marginBottom: 15,}]} onPress={()=>addToTable(thisItem,table)} onLongPress={() => Alert.alert(item.item.name+" longPressed")}>
                     <View style={styles.productTitleBox}>
-                       <Text style={styles.productTitle}>{item.item.name}</Text>
+                       <Text style={[styles.productTitle,{color:textColor}]}>{item.item.name}</Text>
                     </View>
                     <View style={styles.productPriceBox}>
-                       <Text style={styles.productPrice}>{parseFloat(item.item.price).toFixed(2).replace(".",",")} €</Text>
+                       <Text style={[styles.productPrice,{color:textColor}]}>{parseFloat(item.item.price).toFixed(2).replace(".",",")} €</Text>
                     </View>
                 </Pressable>
                 </>
@@ -136,11 +140,15 @@ const EmptyTable = () =>{
 }
 const ScreenCategoriesItems = (props) => {
     const table = props.table;
+    const parent = props.parent;
     const [itemsClass, setItemsClass] = useState("drinks");
     const [itemsCat, setItemsCat] = useState(null);
+    const categories = parent.state.categories;
     const changeItemClass = (itemClass) => {
       setItemsClass(itemClass);
     }
+
+
     let originalList = categories.filter(cat => cat.class==itemsClass).sort((a, b) => a.name > b.name ? 1 : -1);
     let DataList = [{"name":"Favorite-"+itemsClass,"class":itemsClass,"color":null}].concat(originalList);
     return (
@@ -178,14 +186,14 @@ const ScreenCategoriesItems = (props) => {
               data={DataList}
               keyExtractor={(item, index) => index.toString()}
               numColumns={5}
-              ItemSeparatorComponent={(e) => Collapsable(e,itemsCat,table)}
-              ListFooterComponent={() => FooterCollapsable(DataList, itemsCat,table)}
+              ItemSeparatorComponent={(e) => Collapsable(e,itemsCat,table,parent)}
+              ListFooterComponent={() => FooterCollapsable(DataList, itemsCat,table,parent)}
               renderItem={(cat,index) => {
                   let color = cat.item.color || "#BDE1FA";
                   return (
                       <>
                       <Pressable style={styles.catIcons} onPress={() => setItemsCat(() => {return (itemsCat!=cat.item.name)?cat.item.name:0})}>
-                        <Folder name={cat.item.name} color={color} class={cat.item.class} openFolder={itemsCat} openClass={itemsClass} table={table} />
+                        <Folder name={cat.item.name} color={color} class={cat.item.class} openFolder={itemsCat} openClass={itemsClass} table={table} parent={parent} />
                       </Pressable>
                       </>
                   );

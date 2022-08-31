@@ -2,12 +2,14 @@ import React,{useState, useEffect,Fragment} from 'react';
 import { Pressable, Text, View, FlatList, Alert, TouchableWithoutFeedback} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet, { absoluteFill } from 'react-native-extended-stylesheet';
-import {areas, tables} from '../../datasets/datas';
+//import {areas, tables} from '../../datasets/datas';
 
 const ScreenTables = (props) => {
-    const openTables = props.openTables;
+    const openTables = props.parent.state.openTables;
     const offset_x = 220;
     const offset_y = 50;
+    const areas = props.parent.state.areas;
+    const tables = props.parent.state.tables;
     const setActive = (id) => {
       if(props.type == "view"){
         props.setActiveTable(id);
@@ -18,7 +20,7 @@ const ScreenTables = (props) => {
     const vision = props.view || "tables";
     const activeTables =[]; 
     openTables.map(function(d, idx){
-    activeTables.push(d.id);
+      activeTables.push(d.name);
     });
     return (
     <>

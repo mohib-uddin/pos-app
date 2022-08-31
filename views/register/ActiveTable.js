@@ -10,7 +10,7 @@ import EStyleSheet, { absoluteFill } from 'react-native-extended-stylesheet';
 
 const SidebarLeftActiveTable = (props) => {
     const activeHandler = () =>{
-        if(newItems.length > 0 || deletedItems.length >0 || orgGuests != guests){
+        if((newItems.length > 0 || deletedItems.length > 0) || (items.length > 0 && orgGuests != guests)){
             props.updateDatabase(table,items,guests);
         }
         props.handleActivate(null);
@@ -18,7 +18,7 @@ const SidebarLeftActiveTable = (props) => {
     }
     const table = props.table;
     const activeTable = props.openTables;
-    const activeTableData = (activeTable)?activeTable.filter(obj => obj.id === table)[0]:[];
+    const activeTableData = (activeTable)?activeTable.filter(obj => obj.name === table)[0]:[];
     const [initialItems, setInitialItems] = useState((activeTableData)?Object.values(activeTableData.items):[]);
     const [items, setItems] = useState((activeTableData)?[...initialItems]:[]);
     const [newItems, setNewItems] = useState([]);
@@ -141,7 +141,7 @@ const SidebarLeftActiveTable = (props) => {
     },[newItems, deletedItems]);
 
     useEffect(() => {
-        if(orgGuests != guests){
+        if(orgGuests != guests && items.length>0){
             props.setGuests(guests,table);
         }
     },[guests]);

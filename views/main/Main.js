@@ -58,40 +58,46 @@ const Main = ({navigation}) => {
                 <Text style={{fontSize:36, color: "#870056", fontWeight: "300"}}>Kasse</Text>
               </LinearGradient>
             </Pressable>
-
-            <LinearGradient
-              colors={['#ACF4E7', '#3DC7BD']}
-              style={styles.bigBox2}
-            >
-              <Icon name="md-fast-food-sharp" size={120} color="#145B62" />
-              <Text style={{fontSize:36, color: "#145B62", fontWeight: "300"}}>Artikel</Text>
-            </LinearGradient>
+            <Pressable onPress={() => navigation.navigate('Products_Main')}>
+              <LinearGradient
+                colors={['#ACF4E7', '#3DC7BD']}
+                style={styles.bigBox2}
+              >
+                <Icon name="md-fast-food-sharp" size={120} color="#145B62" />
+                <Text style={{fontSize:36, color: "#145B62", fontWeight: "300"}}>Artikel</Text>
+              </LinearGradient>
+            </Pressable>
           </View>
 
           <View style={{flex: "1 1 auto", flexDirection: 'row', maxHeight: 200, height: 200, overflow: "hidden", justifyContent: "space-between", width: "100%",marginTop: 30}}>
-            <LinearGradient
-              colors={['#FEEEA7', '#FCB824']}
-              style={styles.bigBox3}
-            >
-              <MI name="archive-check" size={80} color="#995400" />
-              <Text style={{fontSize:20, color: "#995400", fontWeight: "300"}}>Lager</Text>
-            </LinearGradient>
+            <Pressable onPress={() => Alert.alert("Diese Funktion ist noch nicht verfügbar.")}>
+              <LinearGradient
+                colors={['#FEEEA7', '#FCB824']}
+                style={styles.bigBox3}
+              >
+                <MI name="archive-check" size={80} color="#995400" />
+                <Text style={{fontSize:20, color: "#995400", fontWeight: "300"}}>Lager</Text>
+              </LinearGradient>
+            </Pressable>
+            <Pressable onPress={() => navigation.navigate('ReportsMainView')}>
+              <LinearGradient
+                colors={['#D3F7AE', '#6BCA23']}
+                style={styles.bigBox4}
+              >
+                <MI name="finance" size={80} color="#246700" />
+                <Text style={{fontSize:20, color: "#246700", fontWeight: "300"}}>Berichte</Text>
+              </LinearGradient>
+            </Pressable>
 
-            <LinearGradient
-              colors={['#D3F7AE', '#6BCA23']}
-              style={styles.bigBox4}
-            >
-              <MI name="finance" size={80} color="#246700" />
-              <Text style={{fontSize:20, color: "#246700", fontWeight: "300"}}>Berichte</Text>
-            </LinearGradient>
-
-            <LinearGradient
-              colors={['#CDDDFF', '#4768F8']}
-              style={styles.bigBox5}
-            >
-              <Icon name="cog-sharp" size={80} color="#09158F" />
-              <Text style={{fontSize:20, color: "#09158F", fontWeight: "300"}}>Einstellungen</Text>
-            </LinearGradient>    
+            <Pressable onPress={() => Alert.alert("Diese Funktion ist noch nicht verfügbar.")}>
+              <LinearGradient
+                colors={['#CDDDFF', '#4768F8']}
+                style={styles.bigBox5}
+              >
+                <Icon name="cog-sharp" size={80} color="#09158F" />
+                <Text style={{fontSize:20, color: "#09158F", fontWeight: "300"}}>Einstellungen</Text>
+              </LinearGradient> 
+            </Pressable>
           </View>
         </View>
       </View>

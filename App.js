@@ -1,17 +1,37 @@
 import {useEffect, useState} from 'react';
-import {Pressable} from 'react-native';
+import {Pressable, Platform} from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
 import {useNetInfo} from "@react-native-community/netinfo";
 import { Provider as PaperProvider, Snackbar, Badge} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import FA from 'react-native-vector-icons/FontAwesome5';
-import FI from 'react-native-vector-icons/Foundation';
 import {useFonts} from 'expo-font';
 import SplashScreen from './views/splash-screen/splashScreen';
 import Main from './views/main/Main';
 import RegisterMain from './views/register/Register';
+import Products_Main from './views/products/Products_Main';
+import ReportsMainView from './views/reports/ReportsMainView';
+import ReportsInvoiceArchiv from './views/reports/ReportsInvoiceArchiv';
+import ReportsAnalytics from './views/reports/ReportsAnalytics';
+import ReportsInvoice from './views/reports/ReportsInvoice';
+import ReportsExportData from './views/reports/ReportsExportData';
+import * as SQLite from "expo-sqlite";
+
+const  openDatabase = (database) => {
+  if (Platform.OS === "web") {
+    return {
+      transaction: () => {
+        return {
+          executeSql: () => {},
+        };
+      },
+    };
+  }
+  
+  const db = SQLite.openDatabase(database);
+  return db;
+}
+global.db = openDatabase("KostbarPOS.db");
 
 const Stack = createStackNavigator();
 const theme = {
@@ -33,6 +53,155 @@ global.NumberKeyboard = (num) => {
     }
     return num;
 }
+const baseColors = [
+    {
+      name: 'gray',
+      shades: [
+        { name: 100, hexCode: '#f7fafc', color:"#333333" },
+        { name: 200, hexCode: '#edf2f7', color:"#333333" },
+        { name: 300, hexCode: '#e2e8f0', color:"#333333" },
+        { name: 400, hexCode: '#cbd5e0', color:"#333333" },
+        { name: 500, hexCode: '#a0aec0', color:"#333333" },
+        { name: 600, hexCode: '#718096', color:"#ffffff" },
+        { name: 700, hexCode: '#4a5568', color:"#ffffff" },
+        { name: 800, hexCode: '#2d3748', color:"#ffffff" },
+        { name: 900, hexCode: '#1a202c', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'red',
+      shades: [
+        { name: 100, hexCode: '#fff5f5', color:"#333333" },
+        { name: 200, hexCode: '#fed7d7', color:"#333333" },
+        { name: 300, hexCode: '#feb2b2', color:"#333333" },
+        { name: 400, hexCode: '#fc8181', color:"#333333" },
+        { name: 500, hexCode: '#f56565', color:"#333333" },
+        { name: 600, hexCode: '#e53e3e', color:"#ffffff" },
+        { name: 700, hexCode: '#c53030', color:"#ffffff" },
+        { name: 800, hexCode: '#9b2c2c', color:"#ffffff" },
+        { name: 900, hexCode: '#742a2a', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'orange',
+      shades: [
+        { name: 100, hexCode: '#fffaf0', color:"#333333" },
+        { name: 200, hexCode: '#feebc8', color:"#333333" },
+        { name: 300, hexCode: '#fbd38d', color:"#333333" },
+        { name: 400, hexCode: '#f6ad55', color:"#333333" },
+        { name: 500, hexCode: '#ed8936', color:"#333333" },
+        { name: 600, hexCode: '#dd6b20', color:"#ffffff" },
+        { name: 700, hexCode: '#c05621', color:"#ffffff" },
+        { name: 800, hexCode: '#9c4221', color:"#ffffff" },
+        { name: 900, hexCode: '#7b341e', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'yellow',
+      shades: [
+        { name: 100, hexCode: '#fffff0', color:"#333333" },
+        { name: 200, hexCode: '#fefcbf', color:"#333333" },
+        { name: 300, hexCode: '#faf089', color:"#333333" },
+        { name: 400, hexCode: '#f6e05e', color:"#333333" },
+        { name: 500, hexCode: '#ecc94b', color:"#333333" },
+        { name: 600, hexCode: '#d69e2e', color:"#ffffff" },
+        { name: 700, hexCode: '#b7791f', color:"#ffffff" },
+        { name: 800, hexCode: '#975a16', color:"#ffffff" },
+        { name: 900, hexCode: '#744210', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'green',
+      shades: [
+        { name: 100, hexCode: '#f0fff4', color:"#333333" },
+        { name: 200, hexCode: '#c6f6d5', color:"#333333" },
+        { name: 300, hexCode: '#9ae6b4', color:"#333333" },
+        { name: 400, hexCode: '#68d391', color:"#333333" },
+        { name: 500, hexCode: '#48bb78', color:"#333333" },
+        { name: 600, hexCode: '#38a169', color:"#ffffff" },
+        { name: 700, hexCode: '#2f855a', color:"#ffffff" },
+        { name: 800, hexCode: '#276749', color:"#ffffff" },
+        { name: 900, hexCode: '#22543d', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'teal',
+      shades: [
+        { name: 100, hexCode: '#e6fffa', color:"#333333" },
+        { name: 200, hexCode: '#b2f5ea', color:"#333333" },
+        { name: 300, hexCode: '#81e6d9', color:"#333333" },
+        { name: 400, hexCode: '#4fd1c5', color:"#333333" },
+        { name: 500, hexCode: '#38b2ac', color:"#333333" },
+        { name: 600, hexCode: '#319795', color:"#ffffff" },
+        { name: 700, hexCode: '#2c7a7b', color:"#ffffff" },
+        { name: 800, hexCode: '#285e61', color:"#ffffff" },
+        { name: 900, hexCode: '#234e52', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'blue',
+      shades: [
+        { name: 100, hexCode: '#ebf8ff', color:"#333333" },
+        { name: 200, hexCode: '#bee3f8', color:"#333333" },
+        { name: 300, hexCode: '#90cdf4', color:"#333333" },
+        { name: 400, hexCode: '#63b3ed', color:"#333333" },
+        { name: 500, hexCode: '#4299e1', color:"#333333" },
+        { name: 600, hexCode: '#3182ce', color:"#ffffff" },
+        { name: 700, hexCode: '#2b6cb0', color:"#ffffff" },
+        { name: 800, hexCode: '#2c5282', color:"#ffffff" },
+        { name: 900, hexCode: '#2a4365', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'indigo',
+      shades: [
+        { name: 100, hexCode: '#ebf4ff', color:"#333333" },
+        { name: 200, hexCode: '#c3dafe', color:"#333333" },
+        { name: 300, hexCode: '#a3bffa', color:"#333333" },
+        { name: 400, hexCode: '#7f9cf5', color:"#333333" },
+        { name: 500, hexCode: '#667eea', color:"#333333" },
+        { name: 600, hexCode: '#5a67d8', color:"#ffffff" },
+        { name: 700, hexCode: '#4c51bf', color:"#ffffff" },
+        { name: 800, hexCode: '#434190', color:"#ffffff" },
+        { name: 900, hexCode: '#3c366b', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'purple',
+      shades: [
+        { name: 100, hexCode: '#faf5ff', color:"#333333" },
+        { name: 200, hexCode: '#e9d8fd', color:"#333333" },
+        { name: 300, hexCode: '#d6bcfa', color:"#333333" },
+        { name: 400, hexCode: '#b794f4', color:"#333333" },
+        { name: 500, hexCode: '#9f7aea', color:"#333333" },
+        { name: 600, hexCode: '#805ad5', color:"#ffffff" },
+        { name: 700, hexCode: '#6b46c1', color:"#ffffff" },
+        { name: 800, hexCode: '#553c9a', color:"#ffffff" },
+        { name: 900, hexCode: '#44337a', color:"#ffffff" }
+      ]
+    },
+    {
+      name: 'pink',
+      shades: [
+        { name: 100, hexCode: '#fff5f7', color:"#333333" },
+        { name: 200, hexCode: '#fed7e2', color:"#333333" },
+        { name: 300, hexCode: '#fbb6ce', color:"#333333" },
+        { name: 400, hexCode: '#f687b3', color:"#333333" },
+        { name: 500, hexCode: '#ed64a6', color:"#333333" },
+        { name: 600, hexCode: '#d53f8c', color:"#ffffff" },
+        { name: 700, hexCode: '#b83280', color:"#ffffff" },
+        { name: 800, hexCode: '#97266d', color:"#ffffff" },
+        { name: 900, hexCode: '#702459', color:"#ffffff" }
+      ]
+    }
+  
+  ];
+global.BaseColors = [];
+baseColors.forEach(color => { 
+  color.shades.forEach(shade => {
+    global.BaseColors = [...global.BaseColors,{label:(color.name+"-"+shade.name),value: shade.hexCode,color:shade.color}];
+  });
+});
 
 
 
@@ -45,7 +214,7 @@ const App = () => {
     useEffect(() => {
       setVisibleSnackbarNetwork(!(netInfo.isConnected && netInfo.isInternetReachable));
     },[netInfo]);
-    
+
     return (
         <>
         <PaperProvider style={{flex: 1, width: "100%", height: "100%"}} >
@@ -56,10 +225,16 @@ const App = () => {
                     onPress={() => setVisibleSnackbarNetwork(!(netInfo.isConnected && netInfo.isInternetReachable))}
                 ><Icon name="ios-cloud-offline-sharp" size={16} color="#ffffff" /></Badge>
             <NavigationContainer theme={theme}>
-                <Stack.Navigator screenOptions={{headerShown:false,animationEnabled: true}} initialRouteName="SplashScreen">
+                <Stack.Navigator id="AppMainNavigation" screenOptions={{headerShown:false,animationEnabled: true}} initialRouteName="SplashScreen">
                     <Stack.Screen name="SplashScreen" component={SplashScreen} options={{animationEnabled: true}} />
                     <Stack.Screen name="Main" component={Main} options={{animationEnabled: true}}/>
                     <Stack.Screen name="RegisterMain" component={RegisterMain} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="Products_Main" component={Products_Main} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="ReportsMainView" component={ReportsMainView} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="ReportsInvoiceArchiv" component={ReportsInvoiceArchiv} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="ReportsAnalytics" component={ReportsAnalytics} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="ReportsInvoice" component={ReportsInvoice} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="ReportsExportData" component={ReportsExportData} options={{animationEnabled: true,}}/>
                 </Stack.Navigator>
             </NavigationContainer>
             <Snackbar

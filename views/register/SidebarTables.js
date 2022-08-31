@@ -19,12 +19,12 @@ const SidebarLeftTables = (props) => {
                 <Icon name="ios-chevron-back" size={30} color="rgba(162, 28, 175,1)" />
                 </Pressable>
             </View>
-            <View style={{}}>
+            <View style={{width:180, textAlign: "center", alignItems: "center"}}>
                 <Text style={{color: "#ACA6A6", fontSize: 20,}}>
                 {props.activeTable == null ? "Tische" : props.activeTable}
                 </Text>
             </View>
-            <View>
+            <View style={{display: "none"}}>
                 <Pressable style={{flex:1, flexDirection: 'row', height: "100%", alignItems: 'center'}}>
                 <Icon name="md-add-sharp" size={30} color="rgba(162, 28, 175,1)" />
                 </Pressable>
@@ -48,7 +48,7 @@ const SidebarLeftTables = (props) => {
                         }
                     });
                     sum = sum.toFixed(2).replace(".",",");
-                    let id = tablelist.item.id;
+                    let id = tablelist.item.name;
                     return (
                         <>
                             <TouchableWithoutFeedback onPress={event => activeHandler(id)}>
