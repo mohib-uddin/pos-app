@@ -8776,7 +8776,82 @@ export default function SplashScreen() {
         });
       });
     }
-
+    const installOptions = () =>{
+        return new Promise((resolve, reject) => {
+            global.db.transaction((tx) => {
+                tx.executeSql(
+                    `CREATE TABLE options (
+                        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                        [key]       TEXT  UNIQUE,
+                        value       TEXT,
+                        description TEXT
+                    );
+                    `,
+                    [],
+                    (_, result) => resolve(result.rows._array),
+                    (_, error) => reject(error),
+                );
+            });
+        });
+    }
+    const insertOptions = () =>{
+        return new Promise((resolve, reject) => {
+            global.db.transaction((tx) => {
+                tx.executeSql(
+                    `INSERT INTO options (
+                        description,
+                        value,
+                        [key],
+                        id
+                    )
+                    VALUES (
+                        'USt.-Satz ermäßigt',
+                        7,
+                        'tax2',
+                        1
+                    ),
+                    (
+                        'USt.-Satz normal',
+                        19,
+                        'tax1',
+                        2
+                    );`,
+                    [],
+                    (_, result) => resolve(result),
+                    (_, error) => reject(error),
+                );
+            });
+        });
+    }
+    const installOpos = () =>{
+        return new Promise((resolve, reject) => {
+            global.db.transaction((tx) => {
+                tx.executeSql(
+                    `CREATE TABLE opos (
+                        id        INTEGER       PRIMARY KEY AUTOINCREMENT,
+                        date      VARCHAR (500),
+                        [table]   VARCHAR (100),
+                        items     TEXT,
+                        tax       FLOAT,
+                        value     FLOAT,
+                        served    VARCHAR (250),
+                        month     INT (2),
+                        year      INT (4),
+                        timestamp BIGINT,
+                        passport  TEXT,
+                        name      STRING,
+                        birthday  STRING,
+                        address   STRING,
+                        zip       STRING,
+                        city      STRING
+                    );`,
+                    [],
+                    (_, result) => resolve(result.rows._array),
+                    (_, error) => reject(error),
+                );
+            });
+        });
+    }
     const deleteDatabase = () => {
       global.db.transaction((tx) => {
         tx.executeSql(
@@ -8885,6 +8960,20 @@ export default function SplashScreen() {
           await installOpentables();
           setInstall(null);
         }
+        if(!DatabaseConnected.some(db => db.name == 'options')){
+            console.log("install Options");
+            setInstall("Options")
+            await installOptions();
+            await insertOptions();
+            setInstall(null);
+        }
+        if(!DatabaseConnected.some(db => db.name == 'opos')){
+            console.log("install Opos");
+            setInstall("OPOS")
+            await installOpos();
+            setInstall(null);
+        }
+
         await run();
        })();
     }, [])
