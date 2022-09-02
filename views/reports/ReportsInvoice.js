@@ -22,6 +22,7 @@ class ReportsInvoice extends Component {
       invoiceNameError: false,
       invoiceMailError: false,
       renderPDF: false,
+      tax: null,
     };
     this.navigation = props.navigation;
     this.route = props.route;
@@ -258,7 +259,7 @@ class ReportsInvoice extends Component {
                                           <td width="150" align="right">Brutto</td>
                                       </tr>
                                       <tr class="">
-                                          <td width="" align="left">19%</td>
+                                          <td width="" align="left">${this.state.tax}%</td>
                                           <td align="150" align="right">${this.gerPrice(this.state.activeInvoice.value-this.state.activeInvoice.tax)}€</td>
                                           <td width="150" align="right">${this.gerPrice(this.state.activeInvoice.tax)}€</td>
                                           <td width="150" align="right">${this.gerPrice(this.state.activeInvoice.value)}€</td>
@@ -532,7 +533,7 @@ class ReportsInvoice extends Component {
                                         <td width="150" align="right">Brutto</td>
                                     </tr>
                                     <tr class="">
-                                        <td width="" align="left">19%</td>
+                                        <td width="" align="left">${this.state.tax}%</td>
                                         <td align="150" align="right">${this.gerPrice(this.state.activeInvoice.value-this.state.activeInvoice.tax)}€</td>
                                         <td width="150" align="right">${this.gerPrice(this.state.activeInvoice.tax)}€</td>
                                         <td width="150" align="right">${this.gerPrice(this.state.activeInvoice.value)}€</td>
@@ -574,7 +575,7 @@ class ReportsInvoice extends Component {
     })();
   }
   componentDidMount() {
-    this.setState({activeInvoice:this.invoice});
+    this.setState({activeInvoice:this.invoice, tax: Math.round((this.invoice.tax*100)/(this.invoice.value-this.invoice.tax))});
   }
   render() { 
     return (
@@ -637,7 +638,7 @@ class ReportsInvoice extends Component {
                     <DataTable.Title textStyle={{fontSize:16, fontWeight:"600"}} style={{maxWidth:"25%"}} numeric>Brutto</DataTable.Title>
                   </DataTable.Header>
                   <DataTable.Row>
-                    <DataTable.Cell style={{maxWidth:"25%"}}>19%</DataTable.Cell>
+                    <DataTable.Cell style={{maxWidth:"25%"}}>{this.state.tax}%</DataTable.Cell>
                     <DataTable.Cell style={{maxWidth:"25%"}} numeric>{this.gerPrice((this.invoice.value-this.invoice.tax))} €</DataTable.Cell>
                     <DataTable.Cell style={{maxWidth:"25%"}} numeric>{this.gerPrice(this.invoice.tax)} €</DataTable.Cell>
                     <DataTable.Cell style={{maxWidth:"25%"}} numeric>{this.gerPrice(this.invoice.value)} €</DataTable.Cell>

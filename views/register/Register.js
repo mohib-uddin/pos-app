@@ -7,7 +7,6 @@ import { shareAsync } from 'expo-sharing';
 import { Searchbar, Dialog, Portal, Button, TextInput, ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//import {openTablesData} from '../../datasets/datas';
 import SidebarLeftTables from './SidebarTables';
 import SidebarLeftCheckout from './SidebarLeftCheckout';
 import SidebarLeftActiveTable from './ActiveTable';
@@ -17,7 +16,6 @@ import Checkout from './Checkout';
 import { Asset } from 'expo-asset';
 import { manipulateAsync } from 'expo-image-manipulator';
 import * as MailComposer from 'expo-mail-composer';
-//import {products} from '../../datasets/datas';
 
 export class Register extends Component {
     constructor(props) {
@@ -42,6 +40,9 @@ export class Register extends Component {
             invoiceNameError: false,
             invoiceMailError: false,
             renderPDF: false,
+            options: [],
+            tax1: null,
+            tax2:null,
         };
         this.navigation = props.navigation;
     }
@@ -111,6 +112,20 @@ export class Register extends Component {
                 var len = results.rows.length;
                 if (len > 0) {
                     this.setState({areas:results.rows._array});
+                } else {
+                    this.setState({areas:[]});
+                }
+                }
+            );
+        });
+        global.db.transaction((tx) => {
+            tx.executeSql(
+                'SELECT * FROM options',
+                null,
+                (tx, results) => {
+                var len = results.rows.length;
+                if (len > 0) {
+                    this.setState({options:results.rows._array, tax1:results.rows._array.filter(row => row.key=="tax1")[0].value, tax2:results.rows._array.filter(row => row.key=="tax2")[0].value});
                 } else {
                     this.setState({areas:[]});
                 }
@@ -418,8 +433,7 @@ export class Register extends Component {
             id: null,
             table: this.state.openTables[index].name,
             value: this.state.checkoutPrice,
-            tax: (this.state.checkoutPrice - (this.state.checkoutPrice/(1+((19)/100)))), // 19 durch tax variable ersetzen
-            items: payedItems,
+            tax: (this.state.checkoutPrice - (this.state.checkoutPrice/(1+((parseInt(this.state.tax1))/100)))),
             payment: this.state.checkoutView,
             served: global.activeUser.name,
             date: moment().format("DD.MM.YYYY HH:mm"),
@@ -722,7 +736,7 @@ export class Register extends Component {
                                             <td width="150" align="right">Brutto</td>
                                         </tr>
                                         <tr class="">
-                                            <td width="" align="left">19%</td>
+                                            <td width="" align="left">${this.state.tax1} %</td>
                                             <td align="150" align="right">${this.gerPrice(this.state.activeInvoice.value-this.state.activeInvoice.tax)}€</td>
                                             <td width="150" align="right">${this.gerPrice(this.state.activeInvoice.tax)}€</td>
                                             <td width="150" align="right">${this.gerPrice(this.state.activeInvoice.value)}€</td>
