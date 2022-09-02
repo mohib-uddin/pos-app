@@ -14,6 +14,13 @@ export default function SplashScreen() {
     const [Users, setUsers]=useState(null);
     const [install, setInstall] = useState(null);
 
+    useEffect(() => {
+      if(pin != null && pin.length == 4){
+        evaluatePin();
+        }
+    }, [pin])
+    
+
     const evaluatePin = () =>{
       const checkPin = (arr, needle) => {
         const found = arr.some((el) => {
