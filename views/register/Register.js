@@ -1,5 +1,5 @@
 import React,{Component, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert} from 'react-native';
+import { Pressable, Text, View, SafeAreaView, FlatList, Alert, KeyboardAvoidingView} from 'react-native';
 import moment from 'moment';
 import Modal from "react-native-modal";
 import { printToFileAsync } from 'expo-print';
@@ -824,27 +824,29 @@ const SearchResults = (props) => {
     const items = products.filter(item => item.name.toLowerCase().includes(query.toLowerCase()) || item.description.toLowerCase().includes(query.toLowerCase())).sort((a, b) => a.name > b.name ? 1 : -1);
     return (
     <>
-    <FlatList
-        data={items}
-        keyExtractor={(item, index) => index.toString()}
-        renderItem={(item,index) => {
-            let thisItem = item.item;
-            return (
-                <>
-                <Pressable style={{flex:1, width:"100%", flexDirection: "row", justifyContent: "flex-start", alignItems: "center", paddingTop:8, paddingBottom:8, borderBottomWidth:1, borderBottomColor: "#cccccc",}} onPress={()=>addToTable(thisItem,table)}>
-                    <View style={{width:170,paddingRight:10}}>
-                       <Text style={{fontSize: 13, fontWeight: "600", color: "#9C28B1"}}>{thisItem.name}</Text>
-                    </View>
-                    <View style={{}}>
-                       <Text style={{fontWeight: "500"}}>{parseFloat(thisItem.price).toFixed(2).replace(".",",")} €</Text>
-                    </View>
-                </Pressable>
-                </>
-            );
-        }}
-        style={{marginBottom: 120}}
-        ListEmptyComponent={<EmptyTable />}
-    />
+    <KeyboardAvoidingView behavior='padding' > 
+        <FlatList
+            data={items}
+            keyExtractor={(item, index) => index.toString()}
+            renderItem={(item,index) => {
+                let thisItem = item.item;
+                return (
+                    <>
+                    <Pressable style={{flex:1, width:"100%", flexDirection: "row", justifyContent: "flex-start", alignItems: "center", paddingTop:8, paddingBottom:8, borderBottomWidth:1, borderBottomColor: "#cccccc",}} onPress={()=>addToTable(thisItem,table)}>
+                        <View style={{width:170,paddingRight:10}}>
+                        <Text style={{fontSize: 13, fontWeight: "600", color: "#9C28B1"}}>{thisItem.name}</Text>
+                        </View>
+                        <View style={{}}>
+                        <Text style={{fontWeight: "500"}}>{parseFloat(thisItem.price).toFixed(2).replace(".",",")} €</Text>
+                        </View>
+                    </Pressable>
+                    </>
+                );
+            }}
+            style={{marginBottom: 150}}
+            ListEmptyComponent={<EmptyTable />}
+        />
+    </KeyboardAvoidingView>
     </>    
     )
 }

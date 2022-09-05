@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import { Pressable, Text, View, FlatList, Alert} from 'react-native';
 import MI from 'react-native-vector-icons/MaterialCommunityIcons';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import {TouchableRipple } from 'react-native-paper';
 //import {categories, products} from '../../datasets/datas';
 
 const Folder = (props) => {
@@ -105,19 +106,24 @@ const ItemsList = (props) =>{
         keyExtractor={(item, index) => index.toString()}
         numColumns={5}
         renderItem={(item,index) => {
+            
             let color = (item.item.color == null || item.item.color == "null" || !item.item.color || item.item.color == "undefined")?"#90cdf4": item.item.color;
             let textColor = global.BaseColors.filter(c => c.value==color).map(data => data.color)[0] || "#333333";
             let thisItem = item.item;
+            let rippColor =  global.shadeColor(color,-20);
+            let underlay =  global.shadeColor(color,10);
             return (
                 <>
-                <Pressable style={[styles.productBox,{backgroundColor:color, marginRight: 15, marginBottom: 15,}]} onPress={()=>addToTable(thisItem,table)} onLongPress={() => Alert.alert(item.item.name+" longPressed")}>
+                <TouchableRipple borderless={true} underlayColor={underlay} rippleColor={rippColor} style={[styles.productBox,{backgroundColor:color, marginRight: 15, marginBottom: 15,}]} onPress={()=>addToTable(thisItem,table)} onLongPress={() => Alert.alert(item.item.name+" longPressed")}>
+                  <View style={{flex:1,}}>
                     <View style={styles.productTitleBox}>
                        <Text style={[styles.productTitle,{color:textColor}]}>{item.item.name}</Text>
                     </View>
                     <View style={styles.productPriceBox}>
                        <Text style={[styles.productPrice,{color:textColor}]}>{parseFloat(item.item.price).toFixed(2).replace(".",",")} €</Text>
                     </View>
-                </Pressable>
+                  </View>
+                </TouchableRipple>
                 </>
             );
         }}
@@ -145,7 +151,6 @@ const ScreenCategoriesItems = (props) => {
     const changeItemClass = (itemClass) => {
       setItemsClass(itemClass);
     }
-
 
     let originalList = categories.filter(cat => cat.class==itemsClass).sort((a, b) => a.name > b.name ? 1 : -1);
     let DataList = [{"name":"Favorite-"+itemsClass,"class":itemsClass,"color":null}].concat(originalList);
@@ -202,7 +207,6 @@ const ScreenCategoriesItems = (props) => {
     </>
     )
 }
-
 const styles = EStyleSheet.create({
     containerTopNav: {
       flex: 1,
