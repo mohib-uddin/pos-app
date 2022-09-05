@@ -1,8 +1,6 @@
-import React,{useState, useEffect} from 'react';
-import { Pressable, Text, View, FlatList, Alert, TouchableWithoutFeedback} from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import React,{useState} from 'react';
+import { Pressable, Text, View, FlatList, Alert} from 'react-native';
 import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import FA from 'react-native-vector-icons/FontAwesome5';
 import EStyleSheet from 'react-native-extended-stylesheet';
 //import {categories, products} from '../../datasets/datas';
 

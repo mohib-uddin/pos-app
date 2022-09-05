@@ -1,7 +1,6 @@
-import React,{useState, useEffect,Fragment} from 'react';
-import { Pressable, Text, View, FlatList, Alert, TouchableWithoutFeedback} from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
-import EStyleSheet, { absoluteFill } from 'react-native-extended-stylesheet';
+import React,{Fragment} from 'react';
+import { Pressable, Text, View, } from 'react-native';
+import EStyleSheet from 'react-native-extended-stylesheet';
 //import {areas, tables} from '../../datasets/datas';
 
 const ScreenTables = (props) => {

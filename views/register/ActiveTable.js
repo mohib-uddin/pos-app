@@ -1,10 +1,10 @@
 import React,{useState, useEffect, useRef} from 'react';
-import { Pressable, Text, View,FlatList, Alert, TouchableWithoutFeedback, TouchableHighlight,Animated,Dimensions,KeyboardAvoidingView} from 'react-native';
+import { Pressable, Text, View,TouchableWithoutFeedback} from 'react-native';
 import Modal from "react-native-modal";
 import NumericInput from 'react-native-numeric-input'
 import { SwipeListView } from 'react-native-swipe-list-view';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { Input, FAB } from 'react-native-elements';
+import { Input, FAB } from "@rneui/themed";
 import EStyleSheet, { absoluteFill } from 'react-native-extended-stylesheet';
 
 

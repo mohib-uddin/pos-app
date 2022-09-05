@@ -1,17 +1,14 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform} from 'react-native';
+import React,{useState, Component, Fragment} from 'react';
+import { Text, View, SafeAreaView, Alert} from 'react-native';
 import Modal from "react-native-modal";
-import { Searchbar, Dialog, Portal, Button, RadioButton, TextInput, ActivityIndicator, Snackbar } from 'react-native-paper';
-import DropDown from "react-native-paper-dropdown";
+import {Portal, Button, RadioButton, Snackbar } from 'react-native-paper';
 import ModalDropdown from 'react-native-modal-dropdown';
-import Icon from 'react-native-vector-icons/Ionicons';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import SidebarCategories from './SidebarCategories';
 import SidebarProducts from './SidebarProducts';
 import ContentMain from './ContentMain';
 import ContentCategories from './ContentCategories';
 import ContentProducts from './ContentProducts';
-import Animated, {AnimatedLayout,SlideInRight,SlideInLeft, Layout} from 'react-native-reanimated';
+import Animated, {SlideInRight,SlideInLeft, Layout} from 'react-native-reanimated';
 
 export class Products_Main extends Component {
   constructor(props) {

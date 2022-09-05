@@ -1,14 +1,9 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform, ScrollView} from 'react-native';
-import Modal from "react-native-modal";
-import { Searchbar, Dialog, Portal, Button, RadioButton, TextInput, ActivityIndicator, Snackbar, List, Provider } from 'react-native-paper';
+import React,{Component, Fragment} from 'react';
+import { Pressable, Text, View, SafeAreaView, Alert,} from 'react-native';
+import {Button} from 'react-native-paper';
 import DropDown from "react-native-paper-dropdown";
-import ModalDropdown from 'react-native-modal-dropdown';
 import Icon from 'react-native-vector-icons/Ionicons';
-import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import FI from 'react-native-vector-icons/Foundation';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Animated, {AnimatedLayout,SlideInRight,SlideInLeft, Layout} from 'react-native-reanimated';
 import moment from 'moment';
 import 'moment/min/moment-with-locales';
 import * as FileSystem from 'expo-file-system';

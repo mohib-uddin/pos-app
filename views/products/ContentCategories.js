@@ -1,7 +1,7 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, ScrollView, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform, SectionList} from 'react-native';
+import React,{useState, useEffect, Fragment} from 'react';
+import { Pressable, Text, View, FlatList, Alert,KeyboardAvoidingView,Platform} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { TextInput, ToggleButton, RadioButton } from 'react-native-paper';
+import { TextInput} from 'react-native-paper';
 import DropDown from "react-native-paper-dropdown";
 
 

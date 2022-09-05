@@ -1,5 +1,5 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform, SectionList} from 'react-native';
+import React,{Fragment} from 'react';
+import { Pressable, Text, View, } from 'react-native';
 import { SwipeListView } from 'react-native-swipe-list-view';
 import Icon from 'react-native-vector-icons/Ionicons';
 const SidebarProducts = (props) => {

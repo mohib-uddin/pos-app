@@ -1,12 +1,7 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform} from 'react-native';
-import Modal from "react-native-modal";
-import { Searchbar, Dialog, Portal, Button, RadioButton, TextInput, ActivityIndicator, Snackbar } from 'react-native-paper';
-import DropDown from "react-native-paper-dropdown";
-import ModalDropdown from 'react-native-modal-dropdown';
+import React,{Component, Fragment} from 'react';
+import { Pressable, Text, View, SafeAreaView} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Animated, {AnimatedLayout,SlideInRight,SlideInLeft, Layout} from 'react-native-reanimated';
 
 class ReportsAnalytics extends Component {
   constructor(props) {

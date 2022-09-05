@@ -1,11 +1,8 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform, Keyboard, ScrollView} from 'react-native';
-import moment from 'moment';
+import React,{useState, useEffect, Fragment} from 'react';
+import { Text, View, FlatList,KeyboardAvoidingView,Platform} from 'react-native';
 import {Surface, Button} from 'react-native-paper';
-import { Input} from 'react-native-elements';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { Input} from "@rneui/themed";;
 import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import FA from 'react-native-vector-icons/FontAwesome5';
 import FI from 'react-native-vector-icons/Foundation';
 import QRCode from 'react-native-qrcode-svg';
 

@@ -1,5 +1,5 @@
-import React,{useState, useEffect} from 'react';
-import { Pressable, Text, View, FlatList, Alert, TouchableWithoutFeedback} from 'react-native';
+import React from 'react';
+import { Pressable, Text, View, FlatList, TouchableWithoutFeedback} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 

@@ -1,7 +1,7 @@
 import {useState, Fragment,useEffect} from 'react';
-import { StyleSheet, Text, View, SafeAreaView, FlatList, Image, Navigator, TouchableHighlight,TouchableOpacity, Alert, KeyboardAvoidingView, TouchableWithoutFeedback, Platform, Keyboard} from 'react-native';
+import { Text, View, Image, Alert, KeyboardAvoidingView, TouchableWithoutFeedback, Platform, Keyboard} from 'react-native';
 import { tailwind } from '../../tailwind';
-import { Input } from 'react-native-elements';
+import { Input } from "@rneui/themed";
 import {useNavigation} from '@react-navigation/native';
 import { ActivityIndicator, Button } from 'react-native-paper';
 import { stringMd5 } from 'react-native-quick-md5';

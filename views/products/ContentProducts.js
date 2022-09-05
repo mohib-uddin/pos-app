@@ -1,9 +1,8 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, ScrollView, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform, SectionList} from 'react-native';
+import React,{useState, useEffect, Fragment} from 'react';
+import { Pressable, Text, View, ScrollView, Alert, KeyboardAvoidingView} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { Portal, TextInput, ToggleButton, RadioButton, Switch } from 'react-native-paper';
+import {TextInput, Switch } from 'react-native-paper';
 import DropDown from "react-native-paper-dropdown";
-import NumberFormat from 'react-number-format';
 
 const ContentProducts = (props) => {
   const parent = props.parent;

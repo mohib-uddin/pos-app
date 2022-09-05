@@ -1,12 +1,9 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform, ScrollView} from 'react-native';
+import React,{Component, Fragment} from 'react';
+import { Pressable, Text, View, SafeAreaView, Alert, ScrollView} from 'react-native';
 import Modal from "react-native-modal";
-import { Searchbar, Dialog, Portal, Button, RadioButton, TextInput, ActivityIndicator, Snackbar, DataTable } from 'react-native-paper';
-import DropDown from "react-native-paper-dropdown";
-import ModalDropdown from 'react-native-modal-dropdown';
+import { Button,TextInput, ActivityIndicator, DataTable } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Animated, {AnimatedLayout,SlideInRight,SlideInLeft, Layout} from 'react-native-reanimated';
 import { printToFileAsync } from 'expo-print';
 import { shareAsync } from 'expo-sharing';
 import { Asset } from 'expo-asset';

@@ -1,12 +1,8 @@
 import {useState} from 'react';
-import { Pressable, StyleSheet, Text, View, SafeAreaView, FlatList, Image, Navigator, TouchableHighlight,TouchableOpacity, Alert, KeyboardAvoidingView, TouchableWithoutFeedback, Platform} from 'react-native';
+import { Pressable, Text, View, SafeAreaView, Alert} from 'react-native';
 import { tailwind } from '../../tailwind';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import FA from 'react-native-vector-icons/FontAwesome5';
-import { Input } from 'react-native-elements';
-import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { LinearGradient } from 'expo-linear-gradient';
 

@@ -1,10 +1,10 @@
-import React,{useState, Component, useEffect, Fragment} from 'react';
-import { Pressable, Text, View, SafeAreaView, FlatList, Alert, TouchableWithoutFeedback, KeyboardAvoidingView,Platform} from 'react-native';
+import React,{Component, Fragment} from 'react';
+import { Pressable, Text, View, SafeAreaView, FlatList, Alert} from 'react-native';
 import moment from 'moment';
 import Modal from "react-native-modal";
 import { printToFileAsync } from 'expo-print';
 import { shareAsync } from 'expo-sharing';
-import { Searchbar, Dialog, Portal, Button, TextInput, ActivityIndicator } from 'react-native-paper';
+import { Searchbar,Button, TextInput, ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import SidebarLeftTables from './SidebarTables';

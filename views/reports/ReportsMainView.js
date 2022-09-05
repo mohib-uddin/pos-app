@@ -1,8 +1,5 @@
-import {useState} from 'react';
-import { Pressable, StyleSheet, Text, View, SafeAreaView, FlatList, Image, Navigator, TouchableHighlight,TouchableOpacity, Alert, KeyboardAvoidingView, TouchableWithoutFeedback, Platform} from 'react-native';
+import { Pressable, Text, View, SafeAreaView} from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import FA from 'react-native-vector-icons/FontAwesome5';
 import { LinearGradient } from 'expo-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
