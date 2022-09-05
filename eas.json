@@ -10,6 +10,11 @@
     "preview": {
       "distribution": "internal"
     },
+    "preview-ios": {
+      "ios": {
+        "simulator": true
+      }
+    },
     "production": {}
   },
   "submit": {
