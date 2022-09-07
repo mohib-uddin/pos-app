@@ -1,11 +1,12 @@
 import React,{useState, useEffect, useRef} from 'react';
-import { Pressable, Text, View,TouchableWithoutFeedback} from 'react-native';
+import { Pressable, Text, View} from 'react-native';
 import Modal from "react-native-modal";
 import NumericInput from 'react-native-numeric-input'
 import { SwipeListView } from 'react-native-swipe-list-view';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { Input, FAB } from "@rneui/themed";
-import EStyleSheet, { absoluteFill } from 'react-native-extended-stylesheet';
+import {TouchableRipple } from 'react-native-paper';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 
 const SidebarLeftActiveTable = (props) => {
@@ -31,6 +32,7 @@ const SidebarLeftActiveTable = (props) => {
     const [guestChanger, setGuestChanger] = useState(false);
     const [TableSwitcher, setTableSwitcher] = useState(false);
 
+   
     const addActiveTableItem = (item) => {
         if(item.deleted) return false;
         const active = newItems.some(newItem => newItem.name === item.name);
@@ -59,6 +61,7 @@ const SidebarLeftActiveTable = (props) => {
     const deleteOneItem = (rowData,rowMap) =>{
         const id = rowData.index;
         const item = rowData.item;
+        rowMap[id].closeRow();
         // check if new or initial
         if(item.new){
             // new Element
@@ -69,7 +72,7 @@ const SidebarLeftActiveTable = (props) => {
             }else{
                 newItems.splice(newIndex, 1);
             }
-            setNewItems([...newItems]);
+            global.wait(500).then(() =>setNewItems([...newItems]));
         }else{
             // initial Element
             const initIndex = initialItems.findIndex(newItem => newItem.name === item.name);
@@ -95,19 +98,20 @@ const SidebarLeftActiveTable = (props) => {
             else{
                 setDeletedItems([...deletedItems,deletedItem]);
             }
-            setInitialItems([...initialItems]);
+            global.wait(500).then(() =>setInitialItems([...initialItems]));
         }
-        rowMap[id].closeRow();
+        
     }    
     const deleteAllItems = (rowData,rowMap) =>{
         const id = rowData.index;
         const item = rowData.item;
+        rowMap[id].closeRow();
         // check if new or initial
         if(item.new){
             // new Element
             const newIndex = newItems.findIndex(newItem => newItem.name === item.name);
             newItems.splice(newIndex, 1);
-            setNewItems([...newItems]);
+            global.wait(500).then(() => setNewItems([...newItems]));
         }else{
             // initial Element
             const initIndex = initialItems.findIndex(newItem => newItem.name === item.name);
@@ -129,15 +133,19 @@ const SidebarLeftActiveTable = (props) => {
             else{
                 setDeletedItems([...deletedItems,deletedItem]);
             }
-            setInitialItems([...initialItems]);
+            global.wait(500).then(() =>setInitialItems([...initialItems]));
         }
-        rowMap[id].closeRow();
+        
     }
-
+    const activeTableList = useRef(null);
+    const scrollToIndex = (index=0) => {
+        activeTableList.current.scrollToIndex({ animated: true, index: index })
+      }
     useEffect(() => {
         /*(newItems.length >0 || initialItems.length >0 || deletedItems.length >0)? */
         setItems([...newItems,...initialItems,...deletedItems])
         //:null;
+        scrollToIndex(0);
     },[newItems, deletedItems]);
 
     useEffect(() => {
@@ -356,7 +364,6 @@ const SidebarLeftActiveTable = (props) => {
                         prefix ="+"
                     }
                     let styleDeleted = "";
-                    
                     return (
                         <>
                             {item.deleted == true &&
@@ -364,19 +371,31 @@ const SidebarLeftActiveTable = (props) => {
                                     <Text style={{fontSize: 18, color: "#ffffff", fontWeight: "600"}}>Storniert</Text>
                                 </View>
                             }
-                            <TouchableWithoutFeedback onPress={event => addActiveTableItem(item)}>
-                                <View style={[{flex:1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomColor: '#E3E3E3', borderBottomWidth: 0, marginBottom:3, padding: 0, height:70, minHeight: 70, maxHeight:70, backgroundColor: "#ffffff"},styleDeleted]} >
-                                        <View style={{flex:1, width:50, minWidth:50, maxWidth:50, height: "100%", paddingHorizontal:5, alignItems:"center", justifyContent: "center", backgroundColor: "#eeeeee"}}>
-                                            <Text style={[{fontSize: 12, color: textColor, marginBottom: 3, fontWeight: "600"},styleDeleted]}>{prefix}{qty}</Text>
+
+                                <TouchableRipple borderless={true} underlayColor="#cccccc" rippleColor="#cccccc" onPress={event => addActiveTableItem(item)}>
+                                    <View style={[{flex:1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomColor: '#E3E3E3', borderBottomWidth: 0, paddingVertical:3, padding: 0, height:70, minHeight: 70, maxHeight:70, backgroundColor: "#ffffff"},styleDeleted]} >
+                                            <View style={{flex:1, width:50, minWidth:50, maxWidth:50, height: "100%", paddingHorizontal:5, alignItems:"center", justifyContent: "center", backgroundColor: "#eeeeee"}}>
+                                                <Text style={[{fontSize: 12, color: textColor, marginBottom: 3, fontWeight: "600"},styleDeleted]}>{prefix}{qty}</Text>
+                                            </View>
+                                        <View 
+                                        style={
+                                            {
+                                                flex:2, 
+                                                width:100, 
+                                                minWidth:100, 
+                                                maxWidth:100, 
+                                                marginLeft:3,
+                                            }
+                                        }
+                                        >
+                                            <Text style={[{fontSize: 13, fontWeight: "600", color: textColor, marginBottom: 3, flexShrink: 1},styleDeleted]}>{name}</Text>
                                         </View>
-                                    <View style={{flex:1, width:100, minWidth:100, maxWidth:100, marginLeft:3,}}>
-                                        <Text style={[{fontSize: 13, fontWeight: "600", color: textColor, marginBottom: 3, flexShrink: 1},styleDeleted]}>{name}</Text>
-                                    </View>
-                                    <View style={{flex:1, minWidth: 70, width:70, maxWidth:70, justifyContent: "flex-end", paddingHorizontal: 5,}}>
-                                        <Text style={{fontSize: 12, color: "rgba(162, 28, 175,1)", textAlign: "right", fontWeight: "400", paddingRight: 3}}>{sum} €</Text>
-                                    </View>
-                                </View>    
-                            </TouchableWithoutFeedback>
+                                        <View style={{flex:1, minWidth: 70, width:70, maxWidth:70, justifyContent: "flex-end", paddingHorizontal: 5,}}>
+                                            <Text style={{fontSize: 12, color: "rgba(162, 28, 175,1)", textAlign: "right", fontWeight: "400", paddingRight: 3}}>{sum} €</Text>
+                                        </View>
+                                    </View>    
+                                </TouchableRipple>
+
                         </>
                     );
                 }}
@@ -396,6 +415,9 @@ const SidebarLeftActiveTable = (props) => {
                 leftOpenValue={0}
                 rightOpenValue={-160}
                 ListEmptyComponent={<EmptyTable />}
+                listViewRef={activeTableList}
+                useAnimatedList={false}
+                closeOnRowBeginSwipe={true}
             />
         </View>
         <View style={[{flex:1, minHeight: 60, height: 60, maxHeight:60, width: 220, minWidth:220, backgroundColor: "#6BCA23", padding: 0, marginBottom:20, flexDirection: "row", overflow: "hidden",marginTop:5},]}>

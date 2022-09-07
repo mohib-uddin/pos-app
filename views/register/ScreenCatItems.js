@@ -110,11 +110,10 @@ const ItemsList = (props) =>{
             let color = (item.item.color == null || item.item.color == "null" || !item.item.color || item.item.color == "undefined")?"#90cdf4": item.item.color;
             let textColor = global.BaseColors.filter(c => c.value==color).map(data => data.color)[0] || "#333333";
             let thisItem = item.item;
-            let rippColor =  global.shadeColor(color,-20);
-            let underlay =  global.shadeColor(color,10);
+            let rippColor =  global.shadeColor(color,10);
             return (
                 <>
-                <TouchableRipple borderless={true} underlayColor={underlay} rippleColor={rippColor} style={[styles.productBox,{backgroundColor:color, marginRight: 15, marginBottom: 15,}]} onPress={()=>addToTable(thisItem,table)} onLongPress={() => Alert.alert(item.item.name+" longPressed")}>
+                <TouchableRipple borderless={true} underlayColor={rippColor} rippleColor={rippColor} style={[styles.productBox,{backgroundColor:color, marginRight: 15, marginBottom: 15,}]} onPress={()=>addToTable(thisItem,table)} onLongPress={() => Alert.alert(item.item.name+" longPressed")}>
                   <View style={{flex:1,}}>
                     <View style={styles.productTitleBox}>
                        <Text style={[styles.productTitle,{color:textColor}]}>{item.item.name}</Text>

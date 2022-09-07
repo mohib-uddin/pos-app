@@ -24,6 +24,7 @@
     "expo-linear-gradient": "~11.4.0",
     "expo-mail-composer": "~11.3.0",
     "expo-modules-autolinking": "^0.10.3",
+    "expo-modules-core": "~0.11.5",
     "expo-print": "~11.3.0",
     "expo-sharing": "~10.3.0",
     "expo-splash-screen": "~0.16.2",

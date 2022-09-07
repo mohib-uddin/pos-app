@@ -33,6 +33,10 @@ const  openDatabase = (database) => {
 }
 global.db = openDatabase("KostbarPOS.db");
 
+global.wait = (ms) => {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 const Stack = createStackNavigator();
 const theme = {
     ...DefaultTheme,
@@ -248,8 +252,8 @@ const App = () => {
             <NavigationContainer theme={theme}>
                 <Stack.Navigator id="AppMainNavigation" screenOptions={{headerShown:false,animationEnabled: true}} initialRouteName="SplashScreen">
                     <Stack.Screen name="SplashScreen" component={SplashScreen} options={{animationEnabled: true}} />
-                    <Stack.Screen name="Main" component={Main} options={{animationEnabled: true}}/>
-                    <Stack.Screen name="RegisterMain" component={RegisterMain} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="Main" component={Main} options={{animationEnabled: true,gestureEnabled: false}}/>
+                    <Stack.Screen name="RegisterMain" component={RegisterMain} options={{animationEnabled: true,gestureEnabled: false}}/>
                     <Stack.Screen name="Products_Main" component={Products_Main} options={{animationEnabled: true,}}/>
                     <Stack.Screen name="ReportsMainView" component={ReportsMainView} options={{animationEnabled: true,}}/>
                     <Stack.Screen name="ReportsInvoiceArchiv" component={ReportsInvoiceArchiv} options={{animationEnabled: true,}}/>
