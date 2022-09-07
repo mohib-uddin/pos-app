@@ -832,12 +832,12 @@ const SearchResults = (props) => {
                 let thisItem = item.item;
                 return (
                     <>
-                    <Pressable style={{flex:1, width:"100%", flexDirection: "row", justifyContent: "flex-start", alignItems: "center", paddingTop:8, paddingBottom:8, borderBottomWidth:1, borderBottomColor: "#cccccc",}} onPress={()=>addToTable(thisItem,table)}>
-                        <View style={{width:170,paddingRight:10}}>
-                        <Text style={{fontSize: 13, fontWeight: "600", color: "#9C28B1"}}>{thisItem.name}</Text>
+                    <Pressable style={{flex:1, width:"100%", flexDirection: "row", justifyContent: "flex-start", alignItems: "center", paddingTop:8, paddingBottom:8, borderWidth:0.7, borderColor: "#cccccc",minHeight:50, marginBottom:5,borderRadius:6}} onPress={()=>addToTable(thisItem,table)}>
+                        <View style={{width:170,paddingHorizontal:10}}>
+                            <Text style={{fontSize: 13, fontWeight: "600", color: "#9C28B1"}}>{thisItem.name}</Text>
                         </View>
                         <View style={{}}>
-                        <Text style={{fontWeight: "500"}}>{parseFloat(thisItem.price).toFixed(2).replace(".",",")} €</Text>
+                            <Text style={{fontWeight: "500", color: "#333333"}}>{parseFloat(thisItem.price).toFixed(2).replace(".",",")} €</Text>
                         </View>
                     </Pressable>
                     </>

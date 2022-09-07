@@ -1,5 +1,5 @@
 import React,{useState, useEffect, useRef} from 'react';
-import { Pressable, Text, View} from 'react-native';
+import { Pressable, Text, View,  Animated,} from 'react-native';
 import Modal from "react-native-modal";
 import NumericInput from 'react-native-numeric-input'
 import { SwipeListView } from 'react-native-swipe-list-view';
@@ -62,6 +62,7 @@ const SidebarLeftActiveTable = (props) => {
         const id = rowData.index;
         const item = rowData.item;
         rowMap[id].closeRow();
+        let remove = false;
         // check if new or initial
         if(item.new){
             // new Element
@@ -69,10 +70,11 @@ const SidebarLeftActiveTable = (props) => {
             if(item.qty > 1){
                 item.qty -= 1;
                 newItems[newIndex] = item;
+                setNewItems([...newItems]);
             }else{
                 newItems.splice(newIndex, 1);
+                removeRow(id, () =>{setNewItems([...newItems])});
             }
-            global.wait(500).then(() =>setNewItems([...newItems]));
         }else{
             // initial Element
             const initIndex = initialItems.findIndex(newItem => newItem.name === item.name);
@@ -81,6 +83,7 @@ const SidebarLeftActiveTable = (props) => {
                 initialItems[initIndex] = item;
             }else{
                 initialItems.splice(id, 1);
+                remove=true;
             }
             let deletedItem = {
                 name: item.name,
@@ -93,12 +96,29 @@ const SidebarLeftActiveTable = (props) => {
             if(delIndex >= 0){
                 deletedItem.qty = (parseInt(deletedItems[delIndex].qty)-1);
                 deletedItems[delIndex] = deletedItem;
-                setDeletedItems([...deletedItems]);
+                if(remove){
+                    removeRow(id, () =>{
+                        setDeletedItems([...deletedItems]);
+                        setInitialItems([...initialItems]);
+                    });
+                }else{
+                    setDeletedItems([...deletedItems]);
+                    setInitialItems([...initialItems]);
+                }
+                
             }
             else{
-                setDeletedItems([...deletedItems,deletedItem]);
+                if(remove){
+                    removeRow(id, () => {
+                        setDeletedItems([...deletedItems,deletedItem]);
+                        setInitialItems([...initialItems]);
+                    });
+                }else{
+                    setDeletedItems([...deletedItems,deletedItem]);
+                    setInitialItems([...initialItems]);
+                }
+                
             }
-            global.wait(500).then(() =>setInitialItems([...initialItems]));
         }
         
     }    
@@ -111,7 +131,7 @@ const SidebarLeftActiveTable = (props) => {
             // new Element
             const newIndex = newItems.findIndex(newItem => newItem.name === item.name);
             newItems.splice(newIndex, 1);
-            global.wait(500).then(() => setNewItems([...newItems]));
+            removeRow(id,() => {setNewItems([...newItems]);});
         }else{
             // initial Element
             const initIndex = initialItems.findIndex(newItem => newItem.name === item.name);
@@ -128,19 +148,18 @@ const SidebarLeftActiveTable = (props) => {
             if(delIndex >= 0){
                 deletedItem.qty = (parseInt(deletedItems[delIndex].qty)+parseInt(deletedItem.qty));
                 deletedItems[delIndex] = deletedItem;
-                setDeletedItems([...deletedItems]);
+                removeRow(id,() => {setDeletedItems([...deletedItems]);setInitialItems([...initialItems]);});
             }
             else{
-                setDeletedItems([...deletedItems,deletedItem]);
+                removeRow(id,() => {setDeletedItems([...deletedItems,deletedItem]);setInitialItems([...initialItems]);});
             }
-            global.wait(500).then(() =>setInitialItems([...initialItems]));
         }
         
     }
     const activeTableList = useRef(null);
-    const scrollToIndex = (index=0) => {
-        activeTableList.current.scrollToIndex({ animated: true, index: index })
-      }
+    const scrollToIndex = () => {
+        activeTableList.current.scrollToOffset({ animated: true, offset: 0 });
+    }
     useEffect(() => {
         /*(newItems.length >0 || initialItems.length >0 || deletedItems.length >0)? */
         setItems([...newItems,...initialItems,...deletedItems])
@@ -165,6 +184,26 @@ const SidebarLeftActiveTable = (props) => {
         }
     },[items]);
 
+    const removeRow = (id, func) => {
+        Animated.parallel([
+            Animated.timing(KBfadeOut[id], {
+                toValue: 0,
+                duration: 600,
+                useNativeDriver: true,
+            }),
+            Animated.timing(KBslideOut[id], {
+                toValue: 1,
+                duration: 500,
+                useNativeDriver: true,
+            }),
+            Animated.timing(KBhiddenOut[id], {
+                toValue: 0,
+                duration: 10,
+                useNativeDriver: true,
+            })
+        ]).start(func);
+    }
+    
     global.setNewItem_Register = (item,table) =>{
         //console.log(item);
         if(item.price == 0){
@@ -289,6 +328,10 @@ const SidebarLeftActiveTable = (props) => {
         }
     },[TableSwitcher]);
 
+    const KBfadeOut = {};
+    const KBslideOut = {};
+    const KBhiddenOut = {};
+
     return (
     <>
     <View style={{flex:1, flexDirection: 'column', maxHeight: '100%', height: "100%"}}>
@@ -364,59 +407,73 @@ const SidebarLeftActiveTable = (props) => {
                         prefix ="+"
                     }
                     let styleDeleted = "";
+                    KBfadeOut[index] = new Animated.Value(1);
+                    KBslideOut[index] = new Animated.Value(0);
+                    KBhiddenOut[index] = new Animated.Value(1);
                     return (
                         <>
+                        <Animated.View style={{
+                            opacity: KBfadeOut[index],
+                            transform: [{
+                                translateX: KBslideOut[index].interpolate({
+                                                inputRange: [0,1],
+                                                outputRange: [0,300]
+                                            }),
+                            }]
+                        }}>
                             {item.deleted == true &&
                                 <View style={{width:220, minWidth:220, maxWidth:220,height:25, minHeight:25, maxHeight:25, flex:1, alignItems: "center", justifyContent: "center", color: "#ffffff", backgroundColor: "#EC3D9D"}}>
                                     <Text style={{fontSize: 18, color: "#ffffff", fontWeight: "600"}}>Storniert</Text>
                                 </View>
                             }
 
-                                <TouchableRipple borderless={true} underlayColor="#cccccc" rippleColor="#cccccc" onPress={event => addActiveTableItem(item)}>
-                                    <View style={[{flex:1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomColor: '#E3E3E3', borderBottomWidth: 0, paddingVertical:3, padding: 0, height:70, minHeight: 70, maxHeight:70, backgroundColor: "#ffffff"},styleDeleted]} >
-                                            <View style={{flex:1, width:50, minWidth:50, maxWidth:50, height: "100%", paddingHorizontal:5, alignItems:"center", justifyContent: "center", backgroundColor: "#eeeeee"}}>
-                                                <Text style={[{fontSize: 12, color: textColor, marginBottom: 3, fontWeight: "600"},styleDeleted]}>{prefix}{qty}</Text>
-                                            </View>
-                                        <View 
-                                        style={
-                                            {
-                                                flex:2, 
-                                                width:100, 
-                                                minWidth:100, 
-                                                maxWidth:100, 
-                                                marginLeft:3,
-                                            }
+                            <TouchableRipple borderless={true} underlayColor="#cccccc" rippleColor="#cccccc" onPress={event => addActiveTableItem(item)}>
+                                <View style={[{flex:1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomColor: '#E3E3E3', borderBottomWidth: 0, paddingVertical:3, padding: 0, height:70, minHeight: 70, maxHeight:70, backgroundColor: "#ffffff"},styleDeleted]} >
+                                        <View style={{flex:1, width:50, minWidth:50, maxWidth:50, height: "100%", paddingHorizontal:5, alignItems:"center", justifyContent: "center", backgroundColor: "#eeeeee"}}>
+                                            <Text style={[{fontSize: 12, color: textColor, marginBottom: 3, fontWeight: "600"},styleDeleted]}>{prefix}{qty}</Text>
+                                        </View>
+                                    <View 
+                                    style={
+                                        {
+                                            flex:2, 
+                                            width:100, 
+                                            minWidth:100, 
+                                            maxWidth:100, 
+                                            marginLeft:3,
                                         }
-                                        >
-                                            <Text style={[{fontSize: 13, fontWeight: "600", color: textColor, marginBottom: 3, flexShrink: 1},styleDeleted]}>{name}</Text>
-                                        </View>
-                                        <View style={{flex:1, minWidth: 70, width:70, maxWidth:70, justifyContent: "flex-end", paddingHorizontal: 5,}}>
-                                            <Text style={{fontSize: 12, color: "rgba(162, 28, 175,1)", textAlign: "right", fontWeight: "400", paddingRight: 3}}>{sum} €</Text>
-                                        </View>
-                                    </View>    
-                                </TouchableRipple>
-
+                                    }
+                                    >
+                                        <Text style={[{fontSize: 13, fontWeight: "600", color: textColor, marginBottom: 3, flexShrink: 1},styleDeleted]}>{name}</Text>
+                                    </View>
+                                    <View style={{flex:1, minWidth: 70, width:70, maxWidth:70, justifyContent: "flex-end", paddingHorizontal: 5,}}>
+                                        <Text style={{fontSize: 12, color: "rgba(162, 28, 175,1)", textAlign: "right", fontWeight: "400", paddingRight: 3}}>{sum} €</Text>
+                                    </View>
+                                </View>    
+                            </TouchableRipple>
+                        </Animated.View>
                         </>
                     );
                 }}
                 renderHiddenItem={ (rowData,rowMap ) => {
                     if(rowData.item.deleted) return false;
                     return (
-                        <View style={{flex:1,zIndex:0,width:220, minWidth:220, maxWidth:220, justifyContent: "center", alignItems:"flex-end", flexDirection: "row", height: 70, minHeight: 70, maxHeight: 70, alignItems:"center", justifyContent: "flex-end",}}>
+                        <Animated.View style={{flex:1,zIndex:0,width:220, minWidth:220, maxWidth:220, justifyContent: "center", alignItems:"flex-end", flexDirection: "row", height: 70, minHeight: 70, maxHeight: 70, alignItems:"center", justifyContent: "flex-end", 
+                        opacity: KBhiddenOut[rowData.index],
+                        }}>
                             <Pressable onPress={() => deleteOneItem(rowData,rowMap )} style={{flex:1, width: 70, minWidth: 70, maxWidth:70, backgroundColor: "#F5CF00", minHeight: 70, maxHeight: 70, height:70, borderWidth:0, alignItems:"center", justifyContent: "center"}}>
                                 <Text style={{fontWeight: "600", fontSize:24, color: "#666666"}}>-1</Text>
                             </Pressable>
                             <Pressable onPress={() => deleteAllItems(rowData,rowMap)} style={{flex:1, width: 70, minWidth: 70, maxWidth:70, backgroundColor: "#EC3D9D", minHeight: 70, maxHeight: 70, height:70,alignItems:"center", justifyContent: "center"}}>
                                 <Icon name='trash-sharp' color="#ffffff" size={24} />
                             </Pressable>
-                        </View>
+                        </Animated.View>
                     );
                 }}
                 leftOpenValue={0}
                 rightOpenValue={-160}
                 ListEmptyComponent={<EmptyTable />}
                 listViewRef={activeTableList}
-                useAnimatedList={false}
+                useAnimatedList={true}
                 closeOnRowBeginSwipe={true}
             />
         </View>
