@@ -6,13 +6,13 @@ import {useNavigation} from '@react-navigation/native';
 import { ActivityIndicator, Button } from 'react-native-paper';
 import { stringMd5 } from 'react-native-quick-md5';
 
-
-
 export default function SplashScreen() {
     const [pin, setPin] = useState(null);
     const navigation = useNavigation();
     const [Users, setUsers]=useState(null);
     const [install, setInstall] = useState(null);
+    const [online, setOnline] = useState(false);
+    const [sync, setSync] = useState(false);
 
     useEffect(() => {
       if(pin != null && pin.length == 4){
@@ -20,7 +20,6 @@ export default function SplashScreen() {
         }
     }, [pin])
     
-
     const evaluatePin = () =>{
       const checkPin = (arr, needle) => {
         const found = arr.some((el) => {
@@ -85,7 +84,6 @@ export default function SplashScreen() {
         });
       });
     }
-
     const installTables = () =>{
       return new Promise((resolve, reject) => {
         global.db.transaction((tx) => {
@@ -365,7 +363,6 @@ export default function SplashScreen() {
           });
       });
     }
-
     const installAreas = () =>{
       return new Promise((resolve, reject) => {
         global.db.transaction((tx) => {
@@ -438,7 +435,6 @@ export default function SplashScreen() {
           });
       });
     }
-
     const installCategories = () =>{
       return new Promise((resolve, reject) => {
         global.db.transaction((tx) => {
@@ -614,7 +610,6 @@ export default function SplashScreen() {
           });
       });
     }
-
     const installProducts = () =>{
       return new Promise((resolve, reject) => {
         global.db.transaction((tx) => {
@@ -8868,29 +8863,37 @@ export default function SplashScreen() {
             (_, error) => console.log(error),
         );
         tx.executeSql(
-          "DROP TABLE areas",
-          [],
-          (_, result) => console.log("deleted"),
-          (_, error) => console.log(error),
+            "DROP TABLE areas",
+            [],
+            (_, result) => console.log("deleted"),
+            (_, error) => console.log(error),
         );
         tx.executeSql(
-          "DROP TABLE tables",
-          [],
-          (_, result) => console.log("deleted"),
-          (_, error) => console.log(error),
+            "DROP TABLE tables",
+            [],
+            (_, result) => console.log("deleted"),
+            (_, error) => console.log(error),
         );
         tx.executeSql(
-          "DROP TABLE categories",
-          [],
-          (_, result) => console.log("deleted"),
-          (_, error) => console.log(error),
+            "DROP TABLE categories",
+            [],
+            (_, result) => console.log("deleted"),
+            (_, error) => console.log(error),
         );
         tx.executeSql(
-          "DROP TABLE items",
-          [],
-          (_, result) => console.log("deleted"),
-          (_, error) => console.log(error),
+            "DROP TABLE items",
+            [],
+            (_, result) => console.log("deleted"),
+            (_, error) => console.log(error),
         );
+        tx.executeSql(
+            "DROP TABLE sync",
+            [],
+            (_, result) => console.log("deleted"),
+            (_, error) => console.log(error),
+        );
+
+
       });
     }
 
@@ -8980,11 +8983,31 @@ export default function SplashScreen() {
             await installOpos();
             setInstall(null);
         }
-
         await run();
        })();
     }, [])
+
+    useEffect(() => {
+        if (global.net && global.net.online) setOnline(global.net.online);
+    }, [global.net])
+
+    useEffect(() => {
+        if(!sync && online){
+            setSync(true);
+            // run async fetch... compare Data and sync...
+            global.wait(3000).then(() => setSync(false));
+            global.wait(5000).then(() => {
+                Alert.alert(`
+Online: ${global.net.online}\n
+Typ: ${global.net.type}\n
+Status: ${global.net.status}\n
+IP: ${global.net.address}
+                `);
+            });
+        }
+    }, [online])
     
+        
     return (
       <Fragment>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -9014,13 +9037,18 @@ export default function SplashScreen() {
             {(!Users || Users.length <1) &&
             <View>
               <ActivityIndicator animating={true} color="#a21caf" size={"large"} style={{marginTop:20}} />
-              
             </View>
-
             }
             {install &&
-              <Text>Installiere {install} ...</Text>
-            
+                <View>
+                    <Text>Installiere {install} ...</Text>
+                </View>
+            }
+            {sync &&
+                <View>
+                    <ActivityIndicator animating={true} color="#a21caf" size={"large"} style={{marginTop:20}} />
+                    <Text style={{color: "#666666", fontSize: 18, marginTop: 10}}>Synchronisiere mit Server</Text>
+                </View>
             }
               {/* <Button icon="delete" mode="contained" onPress={() => deleteDatabase()}>
                 Datenbank löschen

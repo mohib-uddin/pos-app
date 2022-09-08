@@ -2,10 +2,9 @@ import {useEffect, useState} from 'react';
 import {Platform} from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
-import {useNetInfo} from "@react-native-community/netinfo";
+import NetInfo, {useNetInfo} from "@react-native-community/netinfo";
 import { Provider as PaperProvider, Snackbar, Badge} from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {useFonts} from 'expo-font';
 import SplashScreen from './views/splash-screen/splashScreen';
 import Main from './views/main/Main';
 import RegisterMain from './views/register/Register';
@@ -16,6 +15,9 @@ import ReportsAnalytics from './views/reports/ReportsAnalytics';
 import ReportsInvoice from './views/reports/ReportsInvoice';
 import ReportsExportData from './views/reports/ReportsExportData';
 import * as SQLite from "expo-sqlite";
+import * as Application from 'expo-application';
+
+
 
 const  openDatabase = (database) => {
   if (Platform.OS === "web") {
@@ -33,10 +35,9 @@ const  openDatabase = (database) => {
 }
 global.db = openDatabase("KostbarPOS.db");
 
-global.wait = (ms) => {
+global.wait = async (ms) => {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
-
 const Stack = createStackNavigator();
 const theme = {
     ...DefaultTheme,
@@ -45,7 +46,6 @@ const theme = {
         background: '#ffffff'
         }
 }
-
 global.NumberKeyboard = (num) => {
     if(num == "" || num=="NaN"){
         num = "0,00";
@@ -57,7 +57,6 @@ global.NumberKeyboard = (num) => {
     }
     return num;
 }
-
 global.shadeColor = (color, percent) => {
 
   var R = parseInt(color.substring(1,3),16);
@@ -228,26 +227,66 @@ baseColors.forEach(color => {
   });
 });
 
+const netFunction = async () => {
+  global.deviceID = await Application.getIosIdForVendorAsync();
+  global.installTime = await Application.getInstallationTimeAsync();
+  global.appName =  Application.applicationName;
+  global.appVersion =  Application.nativeApplicationVersion;
+  global.appBuild =  Application.nativeBuildVersion;
+  global.appAuthor = "(c) 2022 KostBar - Mathias Schröter";
 
+  const serverURL = "https://kostbar-pos.de";
+  const apiConnection = fetch(serverURL).then(response => {
+      return response.status;
+  });
+
+  const netState = await NetInfo.fetch();
+  const online =  netState.isConnected;
+  const type =  netState.type;
+  const address = netState.details.ipAddress; 
+  const status = (online === true)?await apiConnection:"not connected";
+  global.net = {online: online, type: type, address: address, status: status};
+
+};
 
 const App = () => {
-    const [loaded] = useFonts({
-    
-    });
-    const netInfo = useNetInfo();
+    const [net,setNet] = useState(true);
     const [visibileSnackbarNetwork, setVisibleSnackbarNetwork] = useState(false);
-    useEffect(() => {
-      setVisibleSnackbarNetwork(!(netInfo.isConnected && netInfo.isInternetReachable));
-    },[netInfo]);
 
+    const unsubscribe = NetInfo.addEventListener(state => {
+      if(net != true && state.isConnected != net.online){
+        console.log(state.isConnected+" - "+net.online);
+        console.log("re-sync...");
+        (async () =>{
+          await netFunction();
+          setNet(global.net);
+        })();
+      }
+    });
+
+    useEffect(() => {
+      if(net && net != true){
+        setVisibleSnackbarNetwork(!net.online);
+      }
+    },[net]);
+
+    useEffect( () => {
+      (async () =>{
+        await netFunction();
+        setNet(global.net);
+        unsubscribe();
+      })();
+    }, [])
+
+    
     return (
         <>
         <PaperProvider style={{flex: 1, width: "100%", height: "100%"}} >
                 <Badge 
-                    visible={!(netInfo.isConnected && netInfo.isInternetReachable)} 
+                    visible={(net != true)?!(net.online):false} 
                     size={35}
                     style={{backgroundColor: "#EC3D9D", color:"#ffffff", position: "absolute", left:"45%", top:10, zIndex:8}}
-                    onPress={() => setVisibleSnackbarNetwork(!(netInfo.isConnected && netInfo.isInternetReachable))}
+                    onPress={() => setVisibleSnackbarNetwork(!(visibileSnackbarNetwork))}
                 ><Icon name="ios-cloud-offline-sharp" size={16} color="#ffffff" /></Badge>
             <NavigationContainer theme={theme}>
                 <Stack.Navigator id="AppMainNavigation" screenOptions={{headerShown:false,animationEnabled: true}} initialRouteName="SplashScreen">

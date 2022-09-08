@@ -21,6 +21,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "io.kostbar.pos",
       "requireFullScreen": true,
+      "entitlements": {
+        "com.apple.developer.networking.wifi-info": true
+      },
       "infoPlist": {
         "UISupportedInterfaceOrientations~iphone": [
           "UIInterfaceOrientationPortrait"
