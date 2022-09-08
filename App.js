@@ -246,7 +246,6 @@ const netFunction = async () => {
   const address = netState.details.ipAddress; 
   const status = (online === true)?await apiConnection:"not connected";
   global.net = {online: online, type: type, address: address, status: status};
-
 };
 
 const App = () => {
