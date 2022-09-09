@@ -6,12 +6,12 @@ import {useNavigation} from '@react-navigation/native';
 import { ActivityIndicator, Button } from 'react-native-paper';
 import { stringMd5 } from 'react-native-quick-md5';
 
-export default function SplashScreen() {
+export default function SplashScreen(props) {
     const [pin, setPin] = useState(null);
     const navigation = useNavigation();
     const [Users, setUsers]=useState(null);
     const [install, setInstall] = useState(null);
-    const [online, setOnline] = useState(false);
+    const [online, setOnline] = useState(global.net.online);
     const [sync, setSync] = useState(false);
 
     useEffect(() => {
@@ -8921,6 +8921,7 @@ export default function SplashScreen() {
     };
 
     useEffect(() => {
+
       (async () =>{
         const DatabaseConnected = await checkDatabase();
         if(!DatabaseConnected.some(db => db.name == 'users')){
@@ -8988,24 +8989,25 @@ export default function SplashScreen() {
     }, [])
 
     useEffect(() => {
-        if (global.net && global.net.online) setOnline(global.net.online);
-    }, [global.net])
-
-    useEffect(() => {
-        if(!sync && online){
+        if(online && !sync){
             setSync(true);
-            // run async fetch... compare Data and sync...
-            global.wait(3000).then(() => setSync(false));
-            global.wait(5000).then(() => {
-                Alert.alert(`
-Online: ${global.net.online}\n
-Typ: ${global.net.type}\n
-Status: ${global.net.status}\n
-IP: ${global.net.address}
-                `);
-            });
+        }
+        if(online === true){
+            global.wait(500).then(() => setOnline(global.net));
         }
     }, [online])
+
+
+    useEffect(() => {
+        if(sync === true){
+            // sync datasets
+            global.wait(3000).then(() => setSync(false));
+        }
+    }, [sync])
+    
+    
+
+    
     
         
     return (
@@ -9018,7 +9020,7 @@ IP: ${global.net.address}
               </View>
               <Text style={tailwind("text-3xl font-bold text-fuchsia-700 self-center")}>POS - Kassensystem</Text>
             </View>  
-            {(Users && Users.length >0) &&
+            {(Users && Users.length >0 && !sync && !install) &&
             <View style={tailwind('w-32 mt-10 text-fuchsia-700 self-center')} >
                 <Input 
                   placeholder="PIN" 

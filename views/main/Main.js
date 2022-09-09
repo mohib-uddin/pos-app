@@ -85,7 +85,7 @@ const Main = ({navigation}) => {
               </LinearGradient>
             </Pressable>
 
-            <Pressable onPress={() => Alert.alert("Diese Funktion ist noch nicht verfügbar.")}>
+            <Pressable onPress={() => navigation.navigate('ScreenOptions')}>
               <LinearGradient
                 colors={['#CDDDFF', '#4768F8']}
                 style={styles.bigBox5}

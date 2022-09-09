@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {Platform} from 'react-native';
+import {Platform, Linking} from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
 import NetInfo, {useNetInfo} from "@react-native-community/netinfo";
@@ -14,9 +14,9 @@ import ReportsInvoiceArchiv from './views/reports/ReportsInvoiceArchiv';
 import ReportsAnalytics from './views/reports/ReportsAnalytics';
 import ReportsInvoice from './views/reports/ReportsInvoice';
 import ReportsExportData from './views/reports/ReportsExportData';
+import ScreenOptions from './views/options/ScreenOptions';
 import * as SQLite from "expo-sqlite";
 import * as Application from 'expo-application';
-
 
 
 const  openDatabase = (database) => {
@@ -227,56 +227,52 @@ baseColors.forEach(color => {
   });
 });
 
-const netFunction = async () => {
+(async () => {
   global.deviceID = await Application.getIosIdForVendorAsync();
   global.installTime = await Application.getInstallationTimeAsync();
   global.appName =  Application.applicationName;
   global.appVersion =  Application.nativeApplicationVersion;
   global.appBuild =  Application.nativeBuildVersion;
   global.appAuthor = "(c) 2022 KostBar - Mathias Schröter";
+})();
 
-  const serverURL = "https://kostbar-pos.de";
-  const apiConnection = fetch(serverURL).then(response => {
-      return response.status;
-  });
-
-  const netState = await NetInfo.fetch();
-  const online =  netState.isConnected;
-  const type =  netState.type;
-  const address = netState.details.ipAddress; 
-  const status = (online === true)?await apiConnection:"not connected";
-  global.net = {online: online, type: type, address: address, status: status};
-};
 
 const App = () => {
     const [net,setNet] = useState(true);
     const [visibileSnackbarNetwork, setVisibleSnackbarNetwork] = useState(false);
-
-    const unsubscribe = NetInfo.addEventListener(state => {
-      if(net != true && state.isConnected != net.online){
-        console.log(state.isConnected+" - "+net.online);
-        console.log("re-sync...");
-        (async () =>{
-          await netFunction();
-          setNet(global.net);
-        })();
-      }
-    });
-
+    const netInfo = useNetInfo();
+    let unsubscribe = null;
+    const serverURL = "https://kostbar-pos.de";
+    global.net = {online:net};
     useEffect(() => {
       if(net && net != true){
         setVisibleSnackbarNetwork(!net.online);
+        if(net.type === "none" && net.status === 200){
+          NetInfo.refresh();
+        }
       }
     },[net]);
 
-    useEffect( () => {
-      (async () =>{
-        await netFunction();
-        setNet(global.net);
-        unsubscribe();
-      })();
-    }, [])
-
+    useEffect(() => {
+      unsubscribe = NetInfo.addEventListener(state => {
+        const online =  state.isConnected;
+        const type =  state.type;
+        const address = state.details.ipAddress; 
+        Linking.canOpenURL(serverURL).then(connection => {
+          if (!connection) {
+            setNet({online:false});
+          } else {
+            fetch(serverURL).then(res =>{
+                global.net = {online: online, type: type, address: address, status: res.status};
+                setNet(global.net);
+            }).catch(reason =>  setNet({online:false}));
+          }
+        }).catch(reason => setNet({online:false}));
+      });
+      return () => {
+        if (unsubscribe != null) unsubscribe()
+      }
+    },[])
     
     return (
         <>
@@ -289,7 +285,7 @@ const App = () => {
                 ><Icon name="ios-cloud-offline-sharp" size={16} color="#ffffff" /></Badge>
             <NavigationContainer theme={theme}>
                 <Stack.Navigator id="AppMainNavigation" screenOptions={{headerShown:false,animationEnabled: true}} initialRouteName="SplashScreen">
-                    <Stack.Screen name="SplashScreen" component={SplashScreen} options={{animationEnabled: true}} />
+                    <Stack.Screen name="SplashScreen" component={SplashScreen} initialParams={{}} options={{animationEnabled: true}} />
                     <Stack.Screen name="Main" component={Main} options={{animationEnabled: true,gestureEnabled: false}}/>
                     <Stack.Screen name="RegisterMain" component={RegisterMain} options={{animationEnabled: true,gestureEnabled: false}}/>
                     <Stack.Screen name="Products_Main" component={Products_Main} options={{animationEnabled: true,}}/>
@@ -298,6 +294,7 @@ const App = () => {
                     <Stack.Screen name="ReportsAnalytics" component={ReportsAnalytics} options={{animationEnabled: true,}}/>
                     <Stack.Screen name="ReportsInvoice" component={ReportsInvoice} options={{animationEnabled: true,}}/>
                     <Stack.Screen name="ReportsExportData" component={ReportsExportData} options={{animationEnabled: true,}}/>
+                    <Stack.Screen name="ScreenOptions" component={ScreenOptions} initialParams={{net: net}} options={{animationEnabled: true,}}/>
                 </Stack.Navigator>
             </NavigationContainer>
             <Snackbar
