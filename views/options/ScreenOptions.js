@@ -1,12 +1,10 @@
-import {useState, Component} from 'react';
-import { Pressable, Text, View, SafeAreaView, Alert} from 'react-native';
-import { Button } from 'react-native-paper';
+import {Component} from 'react';
+import {Pressable, View, SafeAreaView, Text} from 'react-native';
 import { createDrawerNavigator,DrawerContentScrollView, DrawerItemList, DrawerItem} from '@react-navigation/drawer';
-import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
-import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import EStyleSheet from 'react-native-extended-stylesheet';
 import ScreenOptionsInformation from "./ScreenOptionsInformation";
+import ScreenOptionsUsers from "./ScreenOptionsUsers";
+import ScreenOptionsSingleUser from "./ScreenOptionsSingleUser";
 
 class ScreenOptions extends Component {
   constructor(props) {
@@ -14,13 +12,13 @@ class ScreenOptions extends Component {
     this.state = {
         route: null,
         target:null,
+        net: props.route.params.net
     };
     this.navigation = props.navigation;
     this.route = props.route;
 
   }
   render() {
-
     const Drawer = createDrawerNavigator();
     return (
       <SafeAreaView style={{flex:1,}}>
@@ -31,6 +29,9 @@ class ScreenOptions extends Component {
               screenOptions={{
                   drawerType:"permanent",
                   headerShown:true,
+                  headerStyle: {
+                    height: 70, // Specify the height of your custom header
+                  },
                   headerLeft: () =>{},
                   drawerStyle: {
                       backgroundColor: '#ffffff',
@@ -39,12 +40,16 @@ class ScreenOptions extends Component {
                   drawerActiveBackgroundColor: "#efefef", 
                   drawerInactiveBackgroundColor: "#fafafa", 
                   drawerInactiveTintColor: "#333333",
-                  drawerActiveTintColor: "#c026d3"
+                  drawerActiveTintColor: "#c026d3",
+                  animationEnabled: true,
+                  animationTypeForReplace: "pop",
+                  presentation: "card"
+
               }}  
               drawerContent={props => {
                   return (
                   <DrawerContentScrollView {...props}>
-                      <DrawerItem label="zurück" onPress={() => this.navigation.navigate("Main")} icon={({ focused, color, size }) => <Icon color={color} size={size} name="chevron-back-sharp" style={{marginRight: -30}} /> }
+                      <DrawerItem label="Hauptmenü" onPress={() => this.navigation.navigate("Main")} icon={({ focused, color, size }) => <Icon color={color} size={size} name="chevron-back-sharp" style={{marginRight: -30}} /> }
                       style={{flex:0, borderWidth:0, }}
                       />
                       <DrawerItemList {...props} />
@@ -53,16 +58,27 @@ class ScreenOptions extends Component {
               }}
             >
 
-                <Drawer.Screen name="Informationen" component={ScreenOptionsInformation}  initialParams={{props:this.props}}
-                    // options={{
-                    //     //headerLeft: () => <View><Icon color="#c026d3" size={20} name="chevron-back-sharp" style={{borderWidth:1}} /></View>
-                    // }}
-                   
-                    />
-                <Drawer.Screen name="Benutzer" component={ScreenOptionsInformation}  initialParams={{props:this.props}}/>
-                <Drawer.Screen name="Datenbank" component={ScreenOptionsInformation}  initialParams={{props:this.props}}/>
-                <Drawer.Screen name="Warenwirtschaft" component={ScreenOptionsInformation}  initialParams={{props:this.props}}/>
-                <Drawer.Screen name="Sonstiges" component={ScreenOptionsInformation}  initialParams={{props:this.props}}/>
+                <Drawer.Screen name="Informationen" component={ScreenOptionsInformation}  initialParams={{net:this.state.net}}/>
+
+                <Drawer.Group>
+                  <Drawer.Screen name="Benutzer" component={ScreenOptionsUsers} initialParams={{net:this.state.net}}
+                    options={{
+                        headerRight: () => <Pressable style={{marginRight:30}} onPress={() => this.navigation.navigate('BenutzerDetails',{item:null,users:null})}><Icon color="#c026d3" size={20} name="person-add-sharp" style={{borderWidth:0}} /></Pressable>,
+                        unmountOnBlur: true
+                  }}/>
+                  <Drawer.Screen name="BenutzerDetails" component={ScreenOptionsSingleUser} options={({ route, navigation }) => ({
+                    title: "Benutzer Details",
+                    headerLeft: () => {return <Pressable onPress={() => navigation.navigate("Benutzer")} style={{marginLeft:10, flexDirection: "row", alignItems: "center", justifyContent: "center"}}><Icon color="#c026d3" size={20} name="chevron-back-sharp" style={{borderWidth:0}} /><Text style={{color:"#c026d3"}}>zurück</Text></Pressable>},
+                    drawerLabel: () => null,
+                    drawerIcon: () => null,
+                    drawerItemStyle: {display:"none"},
+                    unmountOnBlur: true
+                  })} />
+                </Drawer.Group> 
+
+                <Drawer.Screen name="Datenbank" component={ScreenOptionsInformation}  initialParams={{net:this.state.net}}/>
+                <Drawer.Screen name="Warenwirtschaft" component={ScreenOptionsInformation} initialParams={{net:this.state.net}}/>
+                <Drawer.Screen name="Sonstiges" component={ScreenOptionsInformation} initialParams={{net:this.state.net}}/>
             </Drawer.Navigator>
         </View>
         

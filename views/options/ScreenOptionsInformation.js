@@ -6,7 +6,7 @@ class ScreenOptionsInformation extends Component {
   constructor(props) {
     super(props);
     this.state = {
-      net: props.route.params.props.route.params.net
+      net: props.route.params.net
     };
     this.DATA = [
       {title: "App-Name", value: global.appName},
@@ -17,6 +17,8 @@ class ScreenOptionsInformation extends Component {
       {title: "App-Autor", value: global.appAuthor},
       {title: "Verbindung", value: this.state.net.type.toUpperCase()},
       {title: "IP-Adresse", value: this.state.net.address},
+     (this.state.net.type=="wifi")? {title: "SSID", value: this.state.net.details.ssid}:null,
+     (this.state.net.type=="wifi")? {title: "BSSID", value: this.state.net.details.bssid}:null,
       {title: "Verbunden", value: (this.state.net.online)?"Ja":"Nein"},
       {title: "API-Status", value: this.state.net.status},
     ];
@@ -28,9 +30,9 @@ class ScreenOptionsInformation extends Component {
         <View style={{flex:1, justifyContent: 'center', alignItems: 'center', borderWidth:0, maxHeight:200, marginBottom:30}}>
           <Image style={{maxWidth:200, maxHeight:200}} source={require('../../assets/icon.png')} resizeMode='contain' />
         </View>
-        <View style={{flex:1,backgroundColor: "#efefef" }}>
+        <View style={{flex:1,backgroundColor: "#ffffff" }}>
 
-          <View style={{backgroundColor: "#efefef", paddingTop:20, paddingBottom:20, paddingHorizontal:20, borderRadius:10}}>
+          <View style={{backgroundColor: "#ffffff", paddingTop:20, paddingBottom:20, paddingHorizontal:20, borderRadius:10}}>
             <View style={{backgroundColor: "#ffffff", padding: 10, borderRadius:20}}>
               
             <FlatList
@@ -53,13 +55,12 @@ class ScreenOptionsInformation extends Component {
     );
   }
 }
-
 const ListItem = (props) =>{
   return(
     <>
       <View style={{backgroundColor: "#ffffff", padding: 10, flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 0.7, borderBottomColor: "#cccccc"}}>
-        <Text>{props.title}</Text>
-        <Text>{props.value}</Text>
+        <Text style={{fontSize:16, color: "#666666"}}>{props.title}</Text>
+        <Text style={{fontSize:16, color: "#666666"}}>{props.value}</Text>
       </View>
     </>
   )

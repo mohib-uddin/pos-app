@@ -9046,7 +9046,7 @@ export default function SplashScreen(props) {
                     <Text>Installiere {install} ...</Text>
                 </View>
             }
-            {sync &&
+            {(sync && (Users && Users.length >0)) &&
                 <View>
                     <ActivityIndicator animating={true} color="#a21caf" size={"large"} style={{marginTop:20}} />
                     <Text style={{color: "#666666", fontSize: 18, marginTop: 10}}>Synchronisiere mit Server</Text>

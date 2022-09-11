@@ -258,12 +258,13 @@ const App = () => {
         const online =  state.isConnected;
         const type =  state.type;
         const address = state.details.ipAddress; 
+        const details = state.details;
         Linking.canOpenURL(serverURL).then(connection => {
           if (!connection) {
             setNet({online:false});
           } else {
             fetch(serverURL).then(res =>{
-                global.net = {online: online, type: type, address: address, status: res.status};
+                global.net = {online: online, type: type, address: address, status: res.status, details: details};
                 setNet(global.net);
             }).catch(reason =>  setNet({online:false}));
           }
@@ -285,7 +286,7 @@ const App = () => {
                 ><Icon name="ios-cloud-offline-sharp" size={16} color="#ffffff" /></Badge>
             <NavigationContainer theme={theme}>
                 <Stack.Navigator id="AppMainNavigation" screenOptions={{headerShown:false,animationEnabled: true}} initialRouteName="SplashScreen">
-                    <Stack.Screen name="SplashScreen" component={SplashScreen} initialParams={{}} options={{animationEnabled: true}} />
+                    <Stack.Screen name="SplashScreen" component={SplashScreen} initialParams={{}} options={{animationEnabled: true,unmountOnBlur: true}} />
                     <Stack.Screen name="Main" component={Main} options={{animationEnabled: true,gestureEnabled: false}}/>
                     <Stack.Screen name="RegisterMain" component={RegisterMain} options={{animationEnabled: true,gestureEnabled: false}}/>
                     <Stack.Screen name="Products_Main" component={Products_Main} options={{animationEnabled: true,}}/>
