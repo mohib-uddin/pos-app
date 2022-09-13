@@ -8921,7 +8921,6 @@ export default function SplashScreen(props) {
     };
 
     useEffect(() => {
-
       (async () =>{
         const DatabaseConnected = await checkDatabase();
         if(!DatabaseConnected.some(db => db.name == 'users')){

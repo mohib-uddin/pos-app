@@ -104,6 +104,7 @@ const SidebarCategories = (props) => {
                 rightOpenValue={-160}
                 ListEmptyComponent={<EmptyTable />}
                 swipeToOpenPercent={30}
+                refreshing={true}
             />
         </View>
     )

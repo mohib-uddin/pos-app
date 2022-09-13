@@ -2,7 +2,7 @@ import React, { Component, Fragment } from 'react';
 import { View, Text, FlatList, Pressable } from 'react-native';
 import {ActivityIndicator} from "react-native-paper";
 import Icon from 'react-native-vector-icons/Ionicons';
-import {DB} from "../../components/database";
+import {DB, deleteDatabase} from "../../components/database";
 
 
 class ScreenOptionsUsers extends Component {
@@ -70,7 +70,6 @@ class ScreenOptionsUsers extends Component {
   }
 }
 const ListItem = (props) =>{
-    
   return(
     <>
       <Pressable onPress={() => props.navigation.navigate('BenutzerDetails',{uid:props.value,item:props.item,users:props.users})} style={{backgroundColor: "#ffffff", padding: 10, flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 0.7, borderBottomColor: "#cccccc"}}>

@@ -59,7 +59,8 @@
     "react-navigation": "^4.4.4",
     "react-number-format": "^4.9.3",
     "tailwind-rn": "^3.0.1",
-    "update": "^0.4.2"
+    "update": "^0.4.2",
+    "expo-document-picker": "~10.3.0"
   },
   "devDependencies": {
     "@babel/core": "^7.18.6"

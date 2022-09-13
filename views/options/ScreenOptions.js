@@ -5,6 +5,7 @@ import Icon from 'react-native-vector-icons/Ionicons';
 import ScreenOptionsInformation from "./ScreenOptionsInformation";
 import ScreenOptionsUsers from "./ScreenOptionsUsers";
 import ScreenOptionsSingleUser from "./ScreenOptionsSingleUser";
+import ScreenOptionsDatabases from "./ScreenOptionsDatabases";
 
 class ScreenOptions extends Component {
   constructor(props) {
@@ -76,7 +77,7 @@ class ScreenOptions extends Component {
                   })} />
                 </Drawer.Group> 
 
-                <Drawer.Screen name="Datenbank" component={ScreenOptionsInformation}  initialParams={{net:this.state.net}}/>
+                <Drawer.Screen name="Datenbank" component={ScreenOptionsDatabases}  initialParams={{net:this.state.net}} options={{unmountOnBlur: true}}/>
                 <Drawer.Screen name="Warenwirtschaft" component={ScreenOptionsInformation} initialParams={{net:this.state.net}}/>
                 <Drawer.Screen name="Sonstiges" component={ScreenOptionsInformation} initialParams={{net:this.state.net}}/>
             </Drawer.Navigator>
