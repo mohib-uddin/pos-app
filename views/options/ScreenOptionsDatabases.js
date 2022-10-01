@@ -3,12 +3,13 @@ import { View, Text, Pressable, ScrollView, Alert, TouchableHighlightBase, DevSe
 import {ActivityIndicator, Card, Title, Paragraph, Button, FAB,Portal} from "react-native-paper";
 import Icon from 'react-native-vector-icons/Ionicons';
 import MI from 'react-native-vector-icons/MaterialCommunityIcons';
-import {DB, deleteDatabase, installDatabase} from "../../components/database";
+import {DB, deleteDatabase, installDatabase, secret, API} from "../../components/database";
 import { shareAsync } from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
 import * as MailComposer from 'expo-mail-composer';
 import * as DocumentPicker from 'expo-document-picker';
 import moment from 'moment';
+import axios from "axios";
 
 class ScreenOptionsDatabases extends Component {
   constructor(props) {
@@ -173,6 +174,17 @@ class ScreenOptionsDatabases extends Component {
             )
         }else if(type=="server"){
             // API to Server
+             const res = await axios.post(
+                API+"/importDB",
+                {service:"API Testdata"},
+                {
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ThisIsMyKostBar217620',
+                    },
+                });
+             console.log(res.data);
+            
         }
     }
 
@@ -202,10 +214,7 @@ class ScreenOptionsDatabases extends Component {
         }
     }
   }
-
-
   render() {
-    
     return (
         <Fragment>
             {!this.state.loaded &&

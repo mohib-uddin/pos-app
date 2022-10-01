@@ -97,7 +97,7 @@ const ItemsList = (props) =>{
   const products = props.parent.state.products;
 
   // filter 
-  const items = (cat.includes("Favorite-"))? products.filter(item => item.prefered==true && item.visible==true): products.filter(item => item.cat==cat && item.visible== true).sort((a, b) => a.name > b.name ? 1 : -1);
+  const items = (cat.includes("Favorite-"))? products.filter(item => item.prefered==true && item.visible==true): products.filter(item => item.cat==cat && item.visible==true).sort((a, b) => a.name > b.name ? 1 : -1);
   return(
     <>
     <FlatList
