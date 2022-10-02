@@ -50,6 +50,18 @@ import * as SQLite from "expo-sqlite";
           (_, result) => console.log("deleted"),
           (_, error) => console.log(error),
       );
+    //   tx.executeSql(
+    //       "DROP TABLE IF EXISTS open_tables",
+    //       [],
+    //       (_, result) => console.log("deleted"),
+    //       (_, error) => console.log(error),
+    //   );
+    //   tx.executeSql(
+    //     "DROP TABLE IF EXISTS invoices",
+    //     [],
+    //     (_, result) => console.log("deleted"),
+    //     (_, error) => console.log(error),
+    // );
     });
   }
   const checkDatabase = () =>{

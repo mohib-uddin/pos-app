@@ -5,11 +5,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 
 
 const SidebarLeftCheckout = (props) => {
-    
     const parent = props.parent;
     const table = props.table;
     const activeTable = props.openTables;
-    const activeTableData = (activeTable)?activeTable.filter(obj => obj.id === table)[0]:[];
+    const activeTableData = (activeTable)?activeTable.filter(obj => obj.name === table)[0]:[];
     const items = (activeTableData)?Object.values(activeTableData.items):[];
     let createdItems = [];
     items.filter(item => item.deleted != true).forEach(item =>{

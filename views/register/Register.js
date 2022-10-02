@@ -29,7 +29,7 @@ export class Register extends Component {
             checkoutPrice: 0,
             checkoutItems: null,
             checkoutTotalItems: null,
-            disableCheckoutItems: true,
+            disableCheckoutItems: false,
             checkoutView: null,
             activeInvoice: {},
             products: [],
@@ -81,12 +81,12 @@ export class Register extends Component {
                 'SELECT * FROM categories',
                 null,
                 (tx, results) => {
-                var len = results.rows.length;
-                if (len > 0) {
-                    this.setState({categories:results.rows._array});
-                } else {
-                    this.setState({categories:[]});
-                }
+                    var len = results.rows.length;
+                    if (len > 0) {
+                        this.setState({categories:results.rows._array});
+                    } else {
+                        this.setState({categories:[]});
+                    }
                 }
             );
         });
@@ -95,12 +95,12 @@ export class Register extends Component {
                 'SELECT * FROM tables',
                 null,
                 (tx, results) => {
-                var len = results.rows.length;
-                if (len > 0) {
-                    this.setState({tables:results.rows._array});
-                } else {
-                    this.setState({tables:[]});
-                }
+                    var len = results.rows.length;
+                    if (len > 0) {
+                        this.setState({tables:results.rows._array});
+                    } else {
+                        this.setState({tables:[]});
+                    }
                 }
             );
         });
@@ -109,12 +109,12 @@ export class Register extends Component {
                 'SELECT * FROM areas',
                 null,
                 (tx, results) => {
-                var len = results.rows.length;
-                if (len > 0) {
-                    this.setState({areas:results.rows._array});
-                } else {
-                    this.setState({areas:[]});
-                }
+                    var len = results.rows.length;
+                    if (len > 0) {
+                        this.setState({areas:results.rows._array});
+                    } else {
+                        this.setState({areas:[]});
+                    }
                 }
             );
         });
@@ -123,12 +123,12 @@ export class Register extends Component {
                 'SELECT * FROM options',
                 null,
                 (tx, results) => {
-                var len = results.rows.length;
-                if (len > 0) {
-                    this.setState({options:results.rows._array, tax1:results.rows._array.filter(row => row.key=="tax1")[0].value, tax2:results.rows._array.filter(row => row.key=="tax2")[0].value});
-                } else {
-                    this.setState({areas:[]});
-                }
+                    var len = results.rows.length;
+                    if (len > 0) {
+                        this.setState({options:results.rows._array, tax1:results.rows._array.filter(row => row.key=="tax1")[0].value, tax2:results.rows._array.filter(row => row.key=="tax2")[0].value});
+                    } else {
+                        this.setState({areas:[]});
+                    }
                 }
             );
         });
@@ -303,8 +303,6 @@ export class Register extends Component {
     updateActiveTableDatabase = (id,items,guests) => {
         let openTables = this.state.openTables;
         if(openTables.findIndex(table => table.name === id) == -1){
-            let hours = new Date().getHours(); 
-            let min = new Date().getMinutes();
             let newTable = {
                 id: id,
                 name: id,
@@ -315,7 +313,6 @@ export class Register extends Component {
             };
             openTables = [newTable,...openTables];
             this.state.openTables = openTables;
-            
         }
 
         const index = openTables.findIndex(table => table.name === id);
@@ -364,8 +361,6 @@ export class Register extends Component {
         }
         let openTables = this.state.openTables;
         if(openTables.findIndex(table => table.id === id) == -1){
-            let hours = new Date().getHours(); 
-            let min = new Date().getMinutes();
             let newTable = {
                 id: id,
                 name: id,
@@ -377,7 +372,6 @@ export class Register extends Component {
             openTables = [newTable,...openTables];
             this.state.openTables = openTables;
         }
-
         const index = openTables.findIndex(table => table.id === id);
         this.state.openTables[index].guests = guests;
     }
@@ -401,7 +395,6 @@ export class Register extends Component {
             }
         ]);
         }else{
-          // send to table...
           global.setNewItem_Register(item,table);
          // this.setState({searchActive: false});
           this.setState({searchQuery: ""});
@@ -416,7 +409,7 @@ export class Register extends Component {
         this.setState({checkoutPrice: total, checkoutItems: payForItems, checkoutTotalItems: items});
     }
     getPayment = () => {
-        const index = this.state.openTables.findIndex(table => table.id === this.state.activeTable);
+        const index = this.state.openTables.findIndex(table => table.name === this.state.activeTable);
         const paymentItems = this.state.checkoutTotalItems.filter(item => item.checked==false);
         const RegPayedItems = this.state.checkoutItems;
         // create INVOICE before setting items
@@ -435,6 +428,7 @@ export class Register extends Component {
             value: this.state.checkoutPrice,
             tax: (this.state.checkoutPrice - (this.state.checkoutPrice/(1+((parseInt(this.state.tax1))/100)))),
             payment: this.state.checkoutView,
+            items: payedItems,
             served: global.activeUser.name,
             date: moment().format("DD.MM.YYYY HH:mm"),
             month: moment().format("MM"),  
@@ -475,9 +469,6 @@ export class Register extends Component {
                 ]
             );
             //
-
-
-
             let deletedItems = this.state.openTables[index].items.filter(item => item.deleted);
             deletedItems = [...deletedItems.reduce((r, o) => {
                 const key = o.name;
@@ -496,7 +487,7 @@ export class Register extends Component {
                 return r.set(key, item);
             }, new Map).values()];
             this.state.openTables[index].items = [...items,...deletedItems]; 
-            this.setState({checkoutPrice: 0, checkoutItems: [], checkoutTotalItems: [], checkoutView:"main",disableCheckoutItems:false});
+            this.setState({checkoutPrice: 0, checkoutItems: [], checkoutTotalItems: [], checkoutView:null,disableCheckoutItems:false});
             if(items.length == 0){
                 this.state.openTables.splice(index,1);
                 this.setState({activeTable: null});

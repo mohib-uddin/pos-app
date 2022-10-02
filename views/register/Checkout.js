@@ -87,7 +87,7 @@ const Checkout = (props) => {
                           <>
                           <View style={[{flex:1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomColor: '#E3E3E3', borderBottomWidth: 0, marginBottom:3, padding: 0, paddingHorizontal:5, backgroundColor: "#ffffff"}]} >
                               <View style={{flex:1, width:"auto", minWidth:400, paddingRight:10, flexDirection: "row"}}>
-                                  <View style={{width:20}}>
+                                  <View style={{width:40}}>
                                     <Text style={[{fontSize: 13, fontWeight: "600", color: "#666666", marginBottom: 3, flexShrink: 1}]}>{item.item.qty}x</Text>
                                   </View>
                                   <Text style={[{fontSize: 13, fontWeight: "600", color: "#666666", marginBottom: 3, flexShrink: 1}]}>{item.item.name}</Text>
@@ -200,7 +200,6 @@ const Checkout = (props) => {
           </View>
         </Fragment> 
       } 
-      
     </View>
     </>
   )

@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {Platform, Linking} from 'react-native';
+import {Platform, Linking, StatusBar} from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
 import NetInfo, {useNetInfo} from "@react-native-community/netinfo";
@@ -278,6 +278,13 @@ const App = () => {
     return (
         <>
         <PaperProvider style={{flex: 1, width: "100%", height: "100%"}} >
+          <StatusBar
+          animated={true}
+          backgroundColor="#ffffff"
+          barStyle={"default"}
+          networkActivityIndicatorVisible={false}
+          showHideTransition={"fade"}
+          hidden={false} />
                 <Badge 
                     visible={(net != true)?!(net.online):false} 
                     size={35}
